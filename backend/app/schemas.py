@@ -1,0 +1,88 @@
+"""Marshmallow schemas: validate incoming JSON and serialize models."""
+
+from marshmallow import fields
+from marshmallow_sqlalchemy import SQLAlchemyAutoSchema
+
+from .models import Appointment, Billing, Patient, Physiotherapist, TherapySession, TreatmentPlan
+
+
+class PhysiotherapistSchema(SQLAlchemyAutoSchema):
+    class Meta:
+        model = Physiotherapist
+
+    therapist_id = fields.Integer(dump_only=True)
+    first_name = fields.String(required=True)
+    last_name = fields.String(required=True)
+    specialization = fields.String(required=True)
+    phone_number = fields.String(required=True)
+    email = fields.String(required=True)
+    hire_date = fields.Date(required=True)
+    license_no = fields.String(required=True)
+    active = fields.Boolean(required=True)
+
+
+class PatientSchema(SQLAlchemyAutoSchema):
+    class Meta:
+        model = Patient
+
+    patient_id = fields.Integer(dump_only=True)
+    first_name = fields.String(required=True)
+    last_name = fields.String(required=True)
+    birth_date = fields.Date(required=True)
+    gender = fields.String(required=True)
+    phone_number = fields.String(required=True)
+    email = fields.String(required=True)
+    address = fields.String(required=True)
+
+
+class TreatmentPlanSchema(SQLAlchemyAutoSchema):
+    class Meta:
+        model = TreatmentPlan
+
+    plan_id = fields.Integer(dump_only=True)
+    patient_id = fields.Integer(required=True)
+    therapist_id = fields.Integer(required=True)
+    diagnosis = fields.String(required=True)
+    start_date = fields.Date(required=True)
+    end_date = fields.Date(required=True)
+    frequency = fields.String(required=True)
+    plan_status = fields.String(required=True)
+
+
+class AppointmentSchema(SQLAlchemyAutoSchema):
+    class Meta:
+        model = Appointment
+
+    appointment_id = fields.Integer(dump_only=True)
+    patient_id = fields.Integer(required=True)
+    therapist_id = fields.Integer(required=True)
+    plan_id = fields.Integer(load_default=None, allow_none=True)
+    app_date = fields.Date(required=True)
+    app_time = fields.Time(required=True)
+    app_status = fields.String(required=True)
+    notes = fields.String(required=True)
+
+
+class TherapySessionSchema(SQLAlchemyAutoSchema):
+    class Meta:
+        model = TherapySession
+
+    session_id = fields.Integer(dump_only=True)
+    appointment_id = fields.Integer(required=True)
+    session_date = fields.Date(required=True)
+    techniques = fields.String(required=True)
+    pain_level = fields.Integer(required=True)
+    progress_notes = fields.String(required=True)
+
+
+class BillingSchema(SQLAlchemyAutoSchema):
+    class Meta:
+        model = Billing
+
+    billing_id = fields.Integer(dump_only=True)
+    appointment_id = fields.Integer(required=True)
+    amount = fields.Decimal(required=True, as_string=True)
+    payment_date = fields.Date(required=True)
+    method = fields.String(required=True)
+    payment_status = fields.String(required=True)
+    notes = fields.String(required=True)

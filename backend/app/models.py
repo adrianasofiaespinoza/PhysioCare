@@ -1,0 +1,90 @@
+"""Database models. Table and column names match the original MySQL schema."""
+
+from .extensions import db
+
+
+class Physiotherapist(db.Model):
+    __tablename__ = "physiotherapists"
+
+    therapist_id = db.Column(db.Integer, primary_key=True)
+    first_name = db.Column(db.String(25), nullable=False)
+    last_name = db.Column(db.String(20), nullable=False)
+    specialization = db.Column(db.String(45), nullable=False)
+    phone_number = db.Column(db.String(11), nullable=False)
+    email = db.Column(db.String(30), nullable=False)
+    hire_date = db.Column(db.Date, nullable=False)
+    license_no = db.Column(db.String(20), nullable=False)
+    active = db.Column(db.Boolean, nullable=False)
+
+    appointments = db.relationship("Appointment", backref="physiotherapist", lazy=True)
+    treatment_plans = db.relationship("TreatmentPlan", backref="physiotherapist", lazy=True)
+
+
+class Patient(db.Model):
+    __tablename__ = "patients"
+
+    patient_id = db.Column(db.Integer, primary_key=True)
+    first_name = db.Column(db.String(25), nullable=False)
+    last_name = db.Column(db.String(20), nullable=False)
+    birth_date = db.Column(db.Date, nullable=False)
+    gender = db.Column(db.String(1), nullable=False)
+    phone_number = db.Column(db.String(11), nullable=False)
+    email = db.Column(db.String(30), nullable=False)
+    address = db.Column(db.String(40), nullable=False)
+
+    appointments = db.relationship("Appointment", backref="patient", lazy=True)
+    treatment_plans = db.relationship("TreatmentPlan", backref="patient", lazy=True)
+
+
+class TreatmentPlan(db.Model):
+    __tablename__ = "treatment_plans"
+
+    plan_id = db.Column(db.Integer, primary_key=True)
+    patient_id = db.Column(db.Integer, db.ForeignKey("patients.patient_id"), nullable=False)
+    therapist_id = db.Column(db.Integer, db.ForeignKey("physiotherapists.therapist_id"), nullable=False)
+    diagnosis = db.Column(db.String(255), nullable=False)
+    start_date = db.Column(db.Date, nullable=False)
+    end_date = db.Column(db.Date, nullable=False)
+    frequency = db.Column(db.String(30), nullable=False)
+    plan_status = db.Column(db.String(20), nullable=False)
+
+    appointments = db.relationship("Appointment", backref="treatment_plan", lazy=True)
+
+
+class Appointment(db.Model):
+    __tablename__ = "appointments"
+
+    appointment_id = db.Column(db.Integer, primary_key=True)
+    patient_id = db.Column(db.Integer, db.ForeignKey("patients.patient_id"), nullable=False)
+    therapist_id = db.Column(db.Integer, db.ForeignKey("physiotherapists.therapist_id"), nullable=False)
+    plan_id = db.Column(db.Integer, db.ForeignKey("treatment_plans.plan_id"), nullable=True)
+    app_date = db.Column(db.Date, nullable=False)
+    app_time = db.Column(db.Time, nullable=False)
+    app_status = db.Column(db.String(20), nullable=False)
+    notes = db.Column(db.String(255), nullable=False)
+
+    therapy_sessions = db.relationship("TherapySession", backref="appointment", lazy=True, uselist=False)
+    billing = db.relationship("Billing", backref="appointment", lazy=True)
+
+
+class TherapySession(db.Model):
+    __tablename__ = "therapy_sessions"
+
+    session_id = db.Column(db.Integer, primary_key=True)
+    appointment_id = db.Column(db.Integer, db.ForeignKey("appointments.appointment_id"), nullable=False)
+    session_date = db.Column(db.Date, nullable=False)
+    techniques = db.Column(db.String(255), nullable=False)
+    pain_level = db.Column(db.SmallInteger, nullable=False)
+    progress_notes = db.Column(db.String(255), nullable=False)
+
+
+class Billing(db.Model):
+    __tablename__ = "billings"
+
+    billing_id = db.Column(db.Integer, primary_key=True)
+    appointment_id = db.Column(db.Integer, db.ForeignKey("appointments.appointment_id"), nullable=False)
+    amount = db.Column(db.Numeric(10, 2), nullable=False)
+    payment_date = db.Column(db.Date, nullable=False)
+    method = db.Column(db.String(20), nullable=False)
+    payment_status = db.Column(db.String(20), nullable=False)
+    notes = db.Column(db.String(255), nullable=False)

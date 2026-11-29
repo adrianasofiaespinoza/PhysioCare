@@ -1,0 +1,19 @@
+"""Delete the records that depend on appointments before deleting their owners."""
+
+from ..extensions import db
+from ..models import Appointment, Billing, TherapySession, TreatmentPlan
+
+
+def delete_appointment_children(appointment_ids: list[int]) -> None:
+    if not appointment_ids:
+        return
+    db.session.execute(db.delete(Billing).where(Billing.appointment_id.in_(appointment_ids)))
+    db.session.execute(db.delete(TherapySession).where(TherapySession.appointment_id.in_(appointment_ids)))
+
+
+def delete_appointments_and_plans(**owner) -> None:
+    """Delete appointments (with sessions and billings) and plans of a patient or therapist."""
+    ids = list(db.session.scalars(db.select(Appointment.appointment_id).filter_by(**owner)))
+    delete_appointment_children(ids)
+    db.session.execute(db.delete(Appointment).filter_by(**owner))
+    db.session.execute(db.delete(TreatmentPlan).filter_by(**owner))
