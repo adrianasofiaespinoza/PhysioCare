@@ -1,7 +1,9 @@
-from flask import Blueprint, request
+from flask import Blueprint, jsonify, request
+from marshmallow import ValidationError
 
 from ..extensions import db
 from ..models import Appointment, TreatmentPlan
+from ..scheduling import generate_appointments
 from ..schemas import TreatmentPlanSchema
 from . import _crud
 
@@ -15,7 +17,25 @@ def list_treatment_plans():
 
 @bp.post("/treatment_plans")
 def create_treatment_plan():
-    return _crud.create(TreatmentPlan, TreatmentPlanSchema, request.get_json(silent=True))
+    """Create the plan and generate its appointments in the same transaction."""
+    try:
+        data = TreatmentPlanSchema().load(request.get_json(silent=True) or {})
+    except ValidationError as error:
+        return jsonify({"error": str(error.messages)}), 400
+    if data["end_date"] < data["start_date"]:
+        return jsonify({"error": "end_date must be on or after start_date"}), 400
+
+    plan = TreatmentPlan(**data)
+    try:
+        db.session.add(plan)
+        db.session.flush()
+        summary = generate_appointments(plan)
+        db.session.commit()
+    except Exception as error:  # noqa: BLE001
+        db.session.rollback()
+        return jsonify({"error": str(error)}), 500
+
+    return jsonify({**TreatmentPlanSchema().dump(plan), "appointments_generated": summary}), 201
 
 
 @bp.put("/treatment_plans/<int:plan_id>")

@@ -1,4 +1,4 @@
-from flask import Blueprint, request
+from flask import Blueprint, jsonify, request
 
 from ..extensions import db
 from ..models import Appointment
@@ -12,6 +12,14 @@ bp = Blueprint("appointments", __name__)
 @bp.get("/appointments")
 def list_appointments():
     return _crud.list_all(Appointment, AppointmentSchema, "appointments")
+
+
+@bp.get("/appointments/plan/<int:plan_id>")
+def appointments_by_plan(plan_id):
+    appointments = db.session.scalars(
+        db.select(Appointment).filter_by(plan_id=plan_id).order_by(Appointment.app_date, Appointment.app_time)
+    ).all()
+    return jsonify({"appointments": AppointmentSchema(many=True).dump(appointments)}), 200
 
 
 @bp.post("/appointment")
