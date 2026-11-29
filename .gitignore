@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Build output
+dist/
+frontend/dist/
+
+# Local configuration and data
+.env
+*.db
+instance/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+*.tsbuildinfo
