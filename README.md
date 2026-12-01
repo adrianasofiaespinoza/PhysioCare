@@ -4,6 +4,8 @@
 
 A full-stack web application to manage a physiotherapy clinic: patients, physiotherapists, treatment plans, appointments, therapy sessions and billing.
 
+**Live demo:** https://physiocare-hk8u.onrender.com — runs on Render's free plan, so the first load after a period of inactivity can take up to a minute. The demo resets to fictitious data on every restart.
+
 ![PhysioCare dashboard](docs/dashboard.png)
 
 ## Why
