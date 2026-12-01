@@ -1,320 +1,150 @@
+# PhysioCare — Physiotherapy Clinic Management System
 
-PhysioCare DB 
+[![CI](https://github.com/adrianasofiaespinoza/PhysioCare/actions/workflows/ci.yml/badge.svg)](https://github.com/adrianasofiaespinoza/PhysioCare/actions/workflows/ci.yml)
 
-![Version](https://img.shields.io/badge/version-1.0.0-blue)
-![React](https://img.shields.io/badge/React-18.3.1-61dafb)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.0.0-3178c6)
-![Flask](https://img.shields.io/badge/Flask-2.3.0-000000)
-![MySQL](https://img.shields.io/badge/MySQL-8.0-4479a1)
+A full-stack web application to manage a physiotherapy clinic: patients, physiotherapists, treatment plans, appointments, therapy sessions and billing.
 
-## Tabla de Contenidos
+![PhysioCare dashboard](docs/dashboard.png)
 
-- [Descripción General](#descripción-general)
-- [Características Principales](#características-principales)
-- [Tecnologías Utilizadas](#tecnologías-utilizadas)
-- [Arquitectura del Sistema](#arquitectura-del-sistema)
-- [Estructura de la Base de Datos](#estructura-de-la-base-de-datos)
-- [API Endpoints](#api-endpoints)
-- [Demostración en Vivo](#demostración-en-vivo)
+## Why
 
+Small and medium physiotherapy clinics often keep records on paper or in scattered spreadsheets, which leads to lost clinical information, scheduling conflicts and slow administrative work. PhysioCare keeps patients, schedules, clinical follow-up and payments in one place.
 
+I built this project on my own: database design, REST API and web interface.
 
-## Descripción General
+## Features
 
-**PhysioCare DB** es un sistema integral de gestión digital para clínicas de fisioterapia, diseñado para reemplazar los métodos manuales tradicionales por una solución moderna, centralizada y eficiente.
+- **Dashboard** with totals, revenue chart, appointments per therapist and recent appointments.
+- **Patients**: create, edit and delete patients; a patient profile shows their appointments, treatment plans, medical history and payments.
+- **Staff**: manage physiotherapists and their specialization.
+- **Treatment plans** with **automatic appointment scheduling** (see below).
+- **Appointments**: daily schedule view, appointments linked to a plan or independent, status tracking.
+- **Therapy sessions**: techniques used, pain level and progress notes for each appointment.
+- **Billing**: payments per appointment with amount, method and status.
 
-### Problema que Resuelve
+| Treatment plans | Daily schedule |
+|---|---|
+| ![Treatment plans](docs/treatment-plans.png) | ![Appointments generated from a plan](docs/appointments.png) |
 
-Actualmente, muchas clínicas pequeñas y medianas enfrentan problemas como:
-- Pérdida de información clínica
-- Conflictos de horarios en citas
-- Dificultad para realizar seguimiento clínico
-- Procesos administrativos lentos
-- Información dispersa sin centralizar
+### Automatic appointment scheduling
 
-### Nuestra Solución
+When a treatment plan is created, the API reads its frequency and books its appointments between the start and end dates:
 
-PhysioCare DB ofrece:
-- **Gestión centralizada** de pacientes, terapeutas y citas
-- **Calendario interactivo** para administración de horarios
-- **Seguimiento clínico** con planes de tratamiento y sesiones
-- **Control financiero** mediante módulo de facturación
-- **Interfaz responsive** adaptable a cualquier dispositivo
+| Frequency | Appointments |
+|---|---|
+| `2 times/week` … `7 times/week` (also `3x/week`, `2 veces por semana`) | fixed weekdays, e.g. 2 → Mon/Thu, 3 → Mon/Wed/Fri |
+| `weekly`, `1 time/week`, `semanal` | the plan's start weekday |
+| `biweekly`, `every 2 weeks`, `quincenal` | every 14 days from the start date |
+| `daily`, `diario` | Monday to Friday |
 
----
+Each appointment gets the therapist's first free hour between 09:00 and 17:00, and the response summarizes the result:
 
-## Características Principales
-
-###  Gestión de Pacientes
-- Registro completo de información personal y contacto
-- Historial médico centralizado
-- Visualización de citas pasadas y futuras
-
-### Gestión de Citas
-- Calendario interactivo por día
-- Filtrado por fechas y horarios
-- Diferenciación visual entre:
-  - Citas independientes
-  - Citas pertenecientes a planes de tratamiento
-- Bloqueo de horarios para descansos o reuniones
-- Gestión flexible de horarios disponibles
-
-### Planes de Tratamiento
-- Creación de planes personalizados por paciente
-- Generación **automática de citas** basada en frecuencia:
-  - 1 vez por semana
-  - 2 veces por semana
-  - 3 veces por semana
-  - Diario
-  - Semanal
-  - Quincenal
-- Previsualización de citas antes de generar
-- Regeneración automática al modificar fechas
-
-### Sesiones Terapéuticas
-- Documentación detallada de cada sesión
-- Registro de técnicas utilizadas
-- Escala de dolor (1-10)
-- Notas de progreso clínico
-
-### Facturación
-- Registro de pagos por cita
-- Múltiples métodos de pago
-- Estados de pago (Pagado, Pendiente, Parcial, Vencido)
-- Auto-generación desde citas completadas
-
-### Reportes y Estadísticas
-- Citas por terapeuta
-- Historial médico por paciente
-- Análisis de dolor promedio
-- Totales de facturación
-
----
-
-## Tecnologías Utilizadas
-
-### Frontend
-| Tecnología | Versión | Propósito |
-|------------|---------|------------|
-| React | 18.3.1 | Biblioteca principal de UI |
-| TypeScript | 5.0.0 | Tipado estático |
-| Tailwind CSS | 3.3.0 | Estilos y diseño responsive |
-| Lucide React | 0.263.0 | Iconografía |
-| Vite | 5.0.0 | Build tool |
-
-### Backend
-| Tecnología | Versión | Propósito |
-|------------|---------|------------|
-| Flask | 2.3.0 | Framework web Python |
-| Flask-SQLAlchemy | 3.0.0 | ORM para base de datos |
-| Flask-Marshmallow | 0.14.0 | Serialización de datos |
-| Flask-CORS | 4.0.0 | Manejo de CORS |
-
-### Base de Datos
-| Tecnología | Versión | Propósito |
-|------------|---------|------------|
-| MySQL | 8.0 | Base de datos relacional |
-
----
-
-
-## Estructura de la Base de Datos
-
-### Diagrama Entidad-Relación
-
-![Arquitectura del Sistema](./images/architecture.png)
-
----
-
-### Relaciones del Modelo Conceptual
-
-| # | Relación | Cardinalidad | Descripción |
-|---|----------|--------------|-------------|
-| 1 | Patient → Appointment | 1:N | Un paciente puede tener muchas citas |
-| 2 | Physiotherapist → Appointment | 1:N | Un terapeuta realiza muchas citas |
-| 3 | Patient → Treatment_Plan | 1:N | Un paciente puede tener múltiples planes |
-| 4 | Physiotherapist → Treatment_Plan | 1:N | Un terapeuta supervisa muchos planes |
-| 5 | Appointment → Therapy_Session | 1:1 | Cada cita genera una sesión |
-| 6 | Treatment_Plan → Appointment | 1:N | Un plan programa muchas citas |
-| 7 | Appointment → Billing | 1:1 | Cada cita tiene una factura |
-
-
-##  API Endpoints
-
-### Pacientes
-| Método | Endpoint | Descripción |
-|--------|----------|-------------|
-| GET | `/patients` | Obtener todos los pacientes |
-| POST | `/patient` | Crear nuevo paciente |
-| PUT | `/patient/{id}` | Actualizar paciente |
-| DELETE | `/patient/{id}` | Eliminar paciente |
-
-### Terapeutas
-| Método | Endpoint | Descripción |
-|--------|----------|-------------|
-| GET | `/physiotherapists` | Obtener todos los terapeutas |
-| POST | `/physiotherapist` | Crear nuevo terapeuta |
-| PUT | `/physiotherapist/{id}` | Actualizar terapeuta |
-| DELETE | `/physiotherapist/{id}` | Eliminar terapeuta |
-
-### Planes de Tratamiento
-| Método | Endpoint | Descripción |
-|--------|----------|-------------|
-| GET | `/treatment_plans` | Obtener todos los planes |
-| GET | `/treatment_plans/patient/{id}` | Planes por paciente |
-| POST | `/treatment_plans` | Crear plan (genera citas) |
-| PUT | `/treatment_plans/{id}` | Actualizar plan |
-| DELETE | `/treatment_plans/{id}` | Eliminar plan |
-| POST | `/treatment_plans/{id}/regenerate-appointments` | Regenerar citas |
-| GET | `/treatment_plans/{id}/preview-appointments` | Previsualizar citas |
-
-### Citas
-| Método | Endpoint | Descripción |
-|--------|----------|-------------|
-| GET | `/appointments` | Obtener todas las citas |
-| GET | `/appointments/patient/{id}` | Citas por paciente |
-| GET | `/appointments/plan/{id}` | Citas por plan |
-| POST | `/appointment` | Crear cita |
-| PUT | `/appointment/{id}` | Actualizar cita |
-| DELETE | `/appointment/{id}` | Eliminar cita |
-
-### Sesiones Terapéuticas
-| Método | Endpoint | Descripción |
-|--------|----------|-------------|
-| GET | `/therapy_sessions` | Obtener todas las sesiones |
-| POST | `/therapy_session` | Crear sesión |
-| PUT | `/therapy_session/{id}` | Actualizar sesión |
-| DELETE | `/therapy_session/{id}` | Eliminar sesión |
-
-### Facturación
-| Método | Endpoint | Descripción |
-|--------|----------|-------------|
-| GET | `/billings` | Obtener todas las facturas |
-| GET | `/billings/patient/{id}` | Facturas por paciente |
-| POST | `/billing` | Crear factura |
-| PUT | `/billing/{id}` | Actualizar factura |
-| DELETE | `/billing/{id}` | Eliminar factura |
-
-### Reportes
-| Método | Endpoint | Descripción |
-|--------|----------|-------------|
-| GET | `/reports/appointments_by_therapist` | Citas por terapeuta |
-| GET | `/reports/appointments` | Reporte general |
-| GET | `/medical_history/patient/{id}` | Historia médica |
-
----
-
-## Demostración en Vivo
-
-### Ejemplo de Uso: Crear un Plan de Tratamiento
-
----
-
-```bash
-# 1. Crear un plan de tratamiento
-curl -X POST http://127.0.0.1:5000/treatment_plans \
--H "Content-Type: application/json" \
--d '{
-    "patient_id": 1,
-    "therapist_id": 3,
-    "diagnosis": "Lower back pain",
-    "start_date": "2026-05-20",
-    "end_date": "2026-06-20",
-    "frequency": "2 times/week",
-    "plan_status": "Active"
-}'
-
-# Respuesta incluye generación automática de citas:
-{
-    "plan_id": 5,
-    "appointments_generated": {
-        "status": "success",
-        "message": "Successfully generated 8 appointments",
-        "count": 8,
-        "failed": 0,
-        "total_dates": 8
-    }
+```json
+"appointments_generated": {
+  "status": "success",
+  "message": "Successfully generated 9 appointments",
+  "count": 9,
+  "failed": 0,
+  "total_dates": 9
 }
-
-# 2. Verificar citas generadas
-curl http://127.0.0.1:5000/appointments/plan/5
-
-# 3. Registrar una sesión terapéutica
-curl -X POST http://127.0.0.1:5000/therapy_session \
--H "Content-Type: application/json" \
--d '{
-    "appointment_id": 15,
-    "session_date": "2026-05-20",
-    "techniques": "Massage therapy and stretching",
-    "pain_level": 3,
-    "progress_notes": "Patient shows good improvement"
-}'
-
-# 4. Registrar pago
-curl -X POST http://127.0.0.1:5000/billing \
--H "Content-Type: application/json" \
--d '{
-    "appointment_id": 15,
-    "amount": "50.00",
-    "payment_date": "2026-05-20",
-    "method": "Card",
-    "payment_status": "Paid",
-    "notes": "Payment completed"
-}'
-
 ```
 
-## Instalación y Ejecución
+If the frequency is not recognized, the plan is saved without appointments (`"status": "skipped"`). Deleting a plan keeps its appointments as independent ones.
 
-### Requisitos Previos
-- Node.js v18+
-- Python 3.10+
-- Docker
+## Tech stack
 
-### 1. Iniciar MySQL con Docker
+| Layer | Technologies |
+|---|---|
+| Frontend | React 18, TypeScript, Vite, Tailwind CSS, Radix UI, Recharts |
+| Backend | Python, Flask, Flask-SQLAlchemy, Marshmallow |
+| Database | SQLite by default, MySQL supported (`DATABASE_URL`) |
+| Quality | pytest, Ruff, ESLint, TypeScript strict mode, GitHub Actions |
+| Deployment | Docker (single service), Render |
 
-```bash
-docker run -d \
-  --name physiocare-mysql \
-  -p 3306:3306 \
-  -e MYSQL_ROOT_PASSWORD=111 \
-  -e MYSQL_DATABASE=PhysioCare \
-  mysql:8.0
-```
+## Data model
 
-### 2. Backend
+![Entity-relationship diagram](docs/er-diagram.png)
 
-```bash
-# Crear entorno virtual
-python -m venv venv
-source venv/bin/activate  # Linux/Mac
-# venv\Scripts\activate   # Windows
+*Entity-relationship diagram from the original database design (the current code uses integer ids).*
 
-# Instalar dependencias
-pip install flask flask-sqlalchemy flask-marshmallow marshmallow-sqlalchemy pymysql flask-cors
+A patient and a physiotherapist share treatment plans and appointments; an appointment can belong to a plan, has at most one therapy session and can have billing records.
 
-# Ejecutar
-python app.py
-```
+## API
 
-### 3. Frontend
+| Resource | Endpoints |
+|---|---|
+| Patients | `GET /patients`, `POST /patient`, `PUT /patient/<id>`, `DELETE /patient/<id>` |
+| Physiotherapists | `GET /physiotherapists`, `POST /physiotherapist`, `PUT /physiotherapist/<id>`, `DELETE /physiotherapist/<id>` |
+| Treatment plans | `GET /treatment_plans`, `POST /treatment_plans`, `PUT /treatment_plans/<id>`, `DELETE /treatment_plans/<id>` |
+| Appointments | `GET /appointments`, `GET /appointments/plan/<plan_id>`, `POST /appointment`, `PUT /appointment/<id>`, `DELETE /appointment/<id>` |
+| Therapy sessions | `GET /therapy_sessions`, `POST /therapy_session`, `PUT /therapy_session/<id>`, `DELETE /therapy_session/<id>` |
+| Billing | `GET /billings`, `POST /billing`, `PUT /billing/<id>`, `DELETE /billing/<id>` |
+| Per patient | `GET /appointments/patient/<id>`, `GET /treatment_plans/patient/<id>`, `GET /medical_history/patient/<id>`, `GET /billings/patient/<id>` |
+| Reports | `GET /reports/appointments_by_therapist`, `GET /reports/appointments` |
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
+`PUT` requests are partial: only the fields sent are updated. Deleting a patient or a physiotherapist also deletes their appointments, plans, sessions and billing records.
 
-### 5. Backend
+## Run it locally
+
+Requirements: Python 3.11+ and Node.js 20+.
+
+**Backend** (API on http://127.0.0.1:5000):
 
 ```bash
 cd backend
-python3 app.py
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements-dev.txt
+python seed.py                     # optional: fictitious demo data
+python run.py
 ```
 
-### 5. Acceder al Sistema
+By default the data is stored in a local SQLite file. To use MySQL, set `DATABASE_URL` (see `backend/.env.example`), for example `mysql+pymysql://user:password@localhost:3306/PhysioCare`.
 
-- **Frontend:** http://localhost:5173
-- **Backend API:** http://localhost:5000
-  
+**Frontend** (http://localhost:5173), in another terminal:
 
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+The frontend calls `http://127.0.0.1:5000` unless `VITE_API_URL` is set.
+
+**Everything in one container:**
+
+```bash
+docker build -t physiocare .
+docker run -p 8000:8000 physiocare   # http://localhost:8000
+```
+
+The container starts with fresh fictitious demo data every time.
+
+## Tests and quality checks
+
+```bash
+cd backend && pytest && ruff check . && ruff format --check .
+cd frontend && npm run lint && npm run typecheck && npm run build
+```
+
+The backend tests cover the CRUD endpoints, validation, cascading deletes, the reports and the appointment scheduling rules. CI runs all of these checks and builds the Docker image on every push and pull request.
+
+## Project structure
+
+```
+backend/
+  app/
+    __init__.py       application factory and configuration
+    models.py         SQLAlchemy models
+    schemas.py        Marshmallow validation and serialization
+    scheduling.py     automatic appointment generation
+    routes/           one blueprint per resource
+  seed.py             fictitious demo data
+  tests/              pytest suite
+frontend/
+  src/app/            React views (dashboard, patients, appointments, ...)
+  src/services/api.ts API base URL
+Dockerfile            builds the frontend and serves it with the API
+render.yaml           Render deployment
+docs/                 screenshots and ER diagram
+```
