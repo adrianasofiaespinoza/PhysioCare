@@ -10,7 +10,6 @@ import {
   Search,
   Menu,
   X,
-  LogOut,
   Settings,
   ChevronLeft,
   Activity,

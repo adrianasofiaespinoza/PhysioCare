@@ -40,6 +40,7 @@ import {
 import { Label } from './ui/label';
 
 import { PatientProfile } from './PatientProfile';
+import { API_URL } from '../../services/api';
 
 interface Patient {
   patient_id: number;
@@ -97,7 +98,7 @@ export function Patients() {
     try {
 
       const res = await fetch(
-        'http://127.0.0.1:5000/patients'
+        `${API_URL}/patients`
       );
 
       const data = await res.json();
@@ -149,7 +150,7 @@ export function Patients() {
     try {
 
       const response = await fetch(
-        'http://127.0.0.1:5000/patient',
+        `${API_URL}/patient`,
         {
           method: 'POST',
 
@@ -229,7 +230,7 @@ export function Patients() {
     try {
 
       const response = await fetch(
-        `http://127.0.0.1:5000/patient/${editingPatient.patient_id}`,
+        `${API_URL}/patient/${editingPatient.patient_id}`,
         {
           method: 'PUT',
 
@@ -275,7 +276,7 @@ export function Patients() {
     try {
 
       const response = await fetch(
-        `http://127.0.0.1:5000/patient/${id}`,
+        `${API_URL}/patient/${id}`,
         {
           method: 'DELETE',
         }

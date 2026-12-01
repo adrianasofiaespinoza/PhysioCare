@@ -27,6 +27,7 @@ import {
   TableHeader,
   TableRow,
 } from "./ui/table";
+import { API_URL, errorMessage } from '../../services/api';
 
 // ── Interfaces ────────────────────────────────────────────────────────────────
 
@@ -102,9 +103,9 @@ export function Treatments() {
   const fetchData = async () => {
     try {
       const [treatmentsRes, patientsRes, therapistsRes] = await Promise.all([
-        fetch("http://127.0.0.1:5000/treatment_plans"),
-        fetch("http://127.0.0.1:5000/patients"),
-        fetch("http://127.0.0.1:5000/physiotherapists"),
+        fetch(`${API_URL}/treatment_plans`),
+        fetch(`${API_URL}/patients`),
+        fetch(`${API_URL}/physiotherapists`),
       ]);
 
       const treatmentsData  = await treatmentsRes.json();
@@ -165,7 +166,7 @@ export function Treatments() {
     setCreateError("");
 
     try {
-      const res = await fetch("http://127.0.0.1:5000/treatment_plans", {
+      const res = await fetch(`${API_URL}/treatment_plans`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -183,8 +184,8 @@ export function Treatments() {
       await fetchData();
       setIsCreateOpen(false);
       setFormData({ ...emptyForm });
-    } catch (error: any) {
-      setCreateError(error.message || "Error creating treatment plan.");
+    } catch (error) {
+      setCreateError(errorMessage(error, "Error creating treatment plan."));
     } finally {
       setCreateLoading(false);
     }
@@ -219,7 +220,7 @@ export function Treatments() {
     try {
       // ✅ correct endpoint: /treatment_plans/<id> (plural)
       const res = await fetch(
-        `http://127.0.0.1:5000/treatment_plans/${editingTreatment.plan_id}`,
+        `${API_URL}/treatment_plans/${editingTreatment.plan_id}`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -240,8 +241,8 @@ export function Treatments() {
       setIsEditOpen(false);
       setEditingTreatment(null);
       setFormData({ ...emptyForm });
-    } catch (error: any) {
-      setEditError(error.message || "Error updating treatment plan.");
+    } catch (error) {
+      setEditError(errorMessage(error, "Error updating treatment plan."));
     } finally {
       setEditLoading(false);
     }
@@ -262,7 +263,7 @@ export function Treatments() {
     try {
       // ✅ correct endpoint: /treatment_plans/<id> (plural)
       const res = await fetch(
-        `http://127.0.0.1:5000/treatment_plans/${deletingId}`,
+        `${API_URL}/treatment_plans/${deletingId}`,
         { method: "DELETE" }
       );
 
@@ -274,8 +275,8 @@ export function Treatments() {
       await fetchData();
       setIsDeleteOpen(false);
       setDeletingId(null);
-    } catch (error: any) {
-      console.error(error.message);
+    } catch (error) {
+      console.error(errorMessage(error, "Error deleting treatment plan."));
     } finally {
       setDeleteLoading(false);
     }

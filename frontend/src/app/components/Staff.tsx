@@ -4,12 +4,11 @@ import {
   Mail,
   Phone,
   Calendar,
-  MoreVertical,
   Trash2,
   Pencil,
 } from 'lucide-react';
 
-import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
+import { Card, CardContent } from './ui/card';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import { Avatar, AvatarFallback } from './ui/avatar';
@@ -24,6 +23,7 @@ import {
 
 import { Label } from './ui/label';
 import { Input } from './ui/input';
+import { API_URL } from '../../services/api';
 
 interface StaffMember {
   therapist_id: number;
@@ -61,7 +61,7 @@ export function Staff() {
   const fetchStaff = async () => {
     try {
       const res = await fetch(
-        'http://127.0.0.1:5000/physiotherapists'
+        `${API_URL}/physiotherapists`
       );
 
       const data = await res.json();
@@ -85,7 +85,7 @@ export function Staff() {
   const handleAddStaff = async () => {
     try {
       const res = await fetch(
-        'http://127.0.0.1:5000/physiotherapist',
+        `${API_URL}/physiotherapist`,
         {
           method: 'POST',
           headers: {
@@ -123,7 +123,7 @@ export function Staff() {
   const handleDeleteStaff = async (id: number) => {
     try {
       const res = await fetch(
-        `http://127.0.0.1:5000/physiotherapist/${id}`,
+        `${API_URL}/physiotherapist/${id}`,
         {
           method: 'DELETE',
         }
@@ -148,7 +148,7 @@ export function Staff() {
 
     try {
       const res = await fetch(
-        `http://127.0.0.1:5000/physiotherapist/${editingStaff.therapist_id}`,
+        `${API_URL}/physiotherapist/${editingStaff.therapist_id}`,
         {
           method: 'PUT',
           headers: {

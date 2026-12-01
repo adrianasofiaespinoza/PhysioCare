@@ -5,7 +5,6 @@ import {
   Mail,
   Calendar,
   AlertCircle,
-  Pill,
   Activity,
   Clipboard,
   X,
@@ -29,6 +28,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from './ui/accordion';
+import { API_URL } from '../../services/api';
 
 // ─────────────────────────────────────────────────────────────
 // Interfaces
@@ -71,13 +71,6 @@ interface MedicalHistory {
   treatment: string;
   notes: string;
   therapist_name?: string;
-}
-
-interface Medication {
-  medication_id: number;
-  medication_name: string;
-  dosage: string;
-  status: string;
 }
 
 interface Billing {
@@ -144,19 +137,19 @@ export function PatientProfile({
           billingsRes,
         ] = await Promise.all([
           fetch(
-            `http://127.0.0.1:5000/appointments/patient/${patient.patient_id}`
+            `${API_URL}/appointments/patient/${patient.patient_id}`
           ),
 
           fetch(
-            `http://127.0.0.1:5000/treatment_plans/patient/${patient.patient_id}`
+            `${API_URL}/treatment_plans/patient/${patient.patient_id}`
           ),
 
           fetch(
-            `http://127.0.0.1:5000/medical_history/patient/${patient.patient_id}`
+            `${API_URL}/medical_history/patient/${patient.patient_id}`
           ),
 
           fetch(
-            `http://127.0.0.1:5000/billings/patient/${patient.patient_id}`
+            `${API_URL}/billings/patient/${patient.patient_id}`
           ),
         ]);
 

@@ -34,6 +34,7 @@ import {
   Legend,
   Tooltip,
 } from 'recharts';
+import { API_URL, errorMessage } from '../../services/api';
  
 // ── Interfaces ────────────────────────────────────────────────────────────────
  
@@ -95,9 +96,9 @@ export function BillingPage() {
   const fetchData = async () => {
     try {
       const [billingsRes, appointmentsRes, patientsRes] = await Promise.all([
-        fetch('http://127.0.0.1:5000/billings'),
-        fetch('http://127.0.0.1:5000/appointments'),
-        fetch('http://127.0.0.1:5000/patients'),
+        fetch(`${API_URL}/billings`),
+        fetch(`${API_URL}/appointments`),
+        fetch(`${API_URL}/patients`),
       ]);
  
       const billingsData = await billingsRes.json();
@@ -179,7 +180,7 @@ export function BillingPage() {
     setFormLoading(true);
  
     try {
-      const response = await fetch('http://127.0.0.1:5000/billing', {
+      const response = await fetch(`${API_URL}/billing`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -207,8 +208,8 @@ export function BillingPage() {
         payment_status: '',
         notes: '',
       });
-    } catch (error: any) {
-      setFormError(error.message || 'Error creating billing. Please try again.');
+    } catch (error) {
+      setFormError(errorMessage(error, 'Error creating billing. Please try again.'));
       console.error(error);
     } finally {
       setFormLoading(false);

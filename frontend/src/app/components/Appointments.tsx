@@ -30,6 +30,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from './ui/select';
+import { API_URL } from '../../services/api';
 
 interface Appointment {
   appointment_id: number;
@@ -154,7 +155,7 @@ export function Appointments() {
 
   const fetchAppointments = async () => {
     try {
-      const response = await fetch('http://127.0.0.1:5000/appointments');
+      const response = await fetch(`${API_URL}/appointments`);
       const data = await response.json();
       setAppointments(data.appointments);
     } catch (error) {
@@ -164,7 +165,7 @@ export function Appointments() {
 
   const fetchPatients = async () => {
     try {
-      const response = await fetch('http://127.0.0.1:5000/patients');
+      const response = await fetch(`${API_URL}/patients`);
       const data = await response.json();
       setPatients(data.patients);
     } catch (error) {
@@ -174,7 +175,7 @@ export function Appointments() {
 
   const fetchTherapists = async () => {
     try {
-      const response = await fetch('http://127.0.0.1:5000/physiotherapists');
+      const response = await fetch(`${API_URL}/physiotherapists`);
       const data = await response.json();
       setTherapists(data.physiotherapists);
     } catch (error) {
@@ -186,7 +187,7 @@ export function Appointments() {
   const handleCreateAppointment = async () => {
     try {
       const response = await fetch(
-        'http://127.0.0.1:5000/appointment',
+        `${API_URL}/appointment`,
         {
           method: 'POST',
 
@@ -257,7 +258,7 @@ export function Appointments() {
     try {
 
       const response = await fetch(
-        `http://127.0.0.1:5000/appointment/${appointmentId}`,
+        `${API_URL}/appointment/${appointmentId}`,
         {
           method: 'DELETE',
         }

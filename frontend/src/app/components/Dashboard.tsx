@@ -4,7 +4,6 @@ import {
   Users,
   Calendar,
   DollarSign,
-  Clock,
   ArrowUp,
   Plus,
   User,
@@ -33,6 +32,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
+import { API_URL, errorMessage } from '../../services/api';
  
 interface Patient {
   patient_id: number;
@@ -123,7 +123,7 @@ export function Dashboard() {
  
   const fetchPatients = async () => {
     try {
-      const response = await fetch("http://127.0.0.1:5000/patients");
+      const response = await fetch(`${API_URL}/patients`);
       const data = await response.json();
       setPatients(data.patients);
     } catch (error) {
@@ -133,7 +133,7 @@ export function Dashboard() {
  
   const fetchAppointments = async () => {
     try {
-      const response = await fetch("http://127.0.0.1:5000/appointments");
+      const response = await fetch(`${API_URL}/appointments`);
       const data = await response.json();
       setAppointments(data.appointments);
     } catch (error) {
@@ -143,7 +143,7 @@ export function Dashboard() {
  
   const fetchTherapists = async () => {
     try {
-      const response = await fetch("http://127.0.0.1:5000/physiotherapists");
+      const response = await fetch(`${API_URL}/physiotherapists`);
       const data = await response.json();
       setTherapists(data.physiotherapists);
     } catch (error) {
@@ -153,7 +153,7 @@ export function Dashboard() {
  
   const fetchBillings = async () => {
     try {
-      const response = await fetch("http://127.0.0.1:5000/billings");
+      const response = await fetch(`${API_URL}/billings`);
       const data = await response.json();
       setBillings(data.billings);
     } catch (error) {
@@ -164,7 +164,7 @@ export function Dashboard() {
   const fetchReports = async () => {
     try {
       const response = await fetch(
-        "http://127.0.0.1:5000/reports/appointments_by_therapist"
+        `${API_URL}/reports/appointments_by_therapist`
       );
       const data = await response.json();
       setReportData(data.appointments_by_therapist);
@@ -187,7 +187,7 @@ export function Dashboard() {
     }
     setAppointmentLoading(true);
     try {
-      const response = await fetch("http://127.0.0.1:5000/appointment", {
+      const response = await fetch(`${API_URL}/appointment`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -215,8 +215,8 @@ export function Dashboard() {
         app_status: "scheduled",
         notes: "",
       });
-    } catch (error: any) {
-      setAppointmentError(error.message || "Error creating appointment. Please try again.");
+    } catch (error) {
+      setAppointmentError(errorMessage(error, "Error creating appointment. Please try again."));
       console.error(error);
     } finally {
       setAppointmentLoading(false);
@@ -244,7 +244,7 @@ export function Dashboard() {
     }
     setPatientLoading(true);
     try {
-      const response = await fetch("http://127.0.0.1:5000/patient", {
+      const response = await fetch(`${API_URL}/patient`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(patientForm),
@@ -264,8 +264,8 @@ export function Dashboard() {
         email: "",
         address: "",
       });
-    } catch (error: any) {
-      setPatientError(error.message || "Error creating patient. Please try again.");
+    } catch (error) {
+      setPatientError(errorMessage(error, "Error creating patient. Please try again."));
       console.error(error);
     } finally {
       setPatientLoading(false);
@@ -278,10 +278,6 @@ export function Dashboard() {
   );
  
   const activeTherapists = therapists.filter((t) => t.active).length;
- 
-  const pendingPayments = billings.filter(
-    (b) => b.payment_status !== "paid"
-  ).length;
  
   const stats = [
     {

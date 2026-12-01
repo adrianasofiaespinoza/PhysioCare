@@ -1,10 +1,7 @@
 import React, { useEffect, useState } from "react";
 import {
-  Activity,
   Plus,
   Search,
-  User,
-  Calendar,
   FileText,
   HeartPulse,
   X,
@@ -32,9 +29,8 @@ import {
   TableRow,
 } from "./ui/table";
 
-import { Label } from "./ui/label";
 
-import { Textarea } from "./ui/textarea";
+import { API_URL, errorMessage } from '../../services/api';
 
 interface TherapySession {
   session_id: number;
@@ -96,7 +92,7 @@ export function TherapySessions() {
 
   const fetchSessions = async () => {
     try {
-      const response = await fetch("http://127.0.0.1:5000/therapy_sessions");
+      const response = await fetch(`${API_URL}/therapy_sessions`);
       const data = await response.json();
       setSessions(data.therapy_sessions || []);
     } catch (error) {
@@ -106,7 +102,7 @@ export function TherapySessions() {
 
   const fetchAppointments = async () => {
     try {
-      const response = await fetch("http://127.0.0.1:5000/appointments");
+      const response = await fetch(`${API_URL}/appointments`);
       const data = await response.json();
       setAppointments(data.appointments || []);
     } catch (error) {
@@ -116,7 +112,7 @@ export function TherapySessions() {
 
   const fetchPatients = async () => {
     try {
-      const response = await fetch("http://127.0.0.1:5000/patients");
+      const response = await fetch(`${API_URL}/patients`);
       const data = await response.json();
       setPatients(data.patients || []);
     } catch (error) {
@@ -126,7 +122,7 @@ export function TherapySessions() {
 
   const fetchTherapists = async () => {
     try {
-      const response = await fetch("http://127.0.0.1:5000/physiotherapists");
+      const response = await fetch(`${API_URL}/physiotherapists`);
       const data = await response.json();
       setTherapists(data.physiotherapists || []);
     } catch (error) {
@@ -206,7 +202,7 @@ export function TherapySessions() {
     setFormLoading(true);
 
     try {
-      const response = await fetch("http://127.0.0.1:5000/therapy_session", {
+      const response = await fetch(`${API_URL}/therapy_session`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -232,8 +228,8 @@ export function TherapySessions() {
         techniques: "",
         progress_notes: "",
       });
-    } catch (error: any) {
-      setFormError(error.message || "Error creating session. Please try again.");
+    } catch (error) {
+      setFormError(errorMessage(error, "Error creating session. Please try again."));
       console.error(error);
     } finally {
       setFormLoading(false);
