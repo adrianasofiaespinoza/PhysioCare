@@ -42,7 +42,9 @@ def update_therapy_session(session_id):
     if session is None:
         return jsonify({"message": "Therapy session not found"}), 404
     try:
-        data = TherapySessionSchema().load(request.get_json(silent=True) or {}, partial=True, unknown=EXCLUDE)
+        schema = TherapySessionSchema()
+        # Only top-level fields are optional: nested items must still be complete.
+        data = schema.load(request.get_json(silent=True) or {}, partial=tuple(schema.fields), unknown=EXCLUDE)
     except ValidationError as error:
         return jsonify({"error": str(error.messages)}), 400
     for field, value in {**data, **_children(data)}.items():
