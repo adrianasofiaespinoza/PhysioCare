@@ -10,6 +10,8 @@ from .models import (
     Patient,
     Physiotherapist,
     Room,
+    SessionExercise,
+    SessionMeasurement,
     TemplateExercise,
     TherapySession,
     TreatmentPlan,
@@ -96,6 +98,28 @@ class AppointmentSchema(SQLAlchemyAutoSchema):
     notes = fields.String(required=True)
 
 
+class SessionMeasurementSchema(SQLAlchemyAutoSchema):
+    class Meta:
+        model = SessionMeasurement
+        exclude = ("position",)
+
+    measurement_id = fields.Integer(dump_only=True)
+    movement = fields.String(required=True, validate=validate.Length(min=1, max=60))
+    degrees = fields.Integer(required=True, validate=validate.Range(min=0, max=360))
+
+
+class SessionExerciseSchema(SQLAlchemyAutoSchema):
+    class Meta:
+        model = SessionExercise
+        exclude = ("position",)
+
+    exercise_id = fields.Integer(dump_only=True)
+    name = fields.String(required=True, validate=validate.Length(min=1, max=80))
+    sets = fields.Integer(required=True, validate=validate.Range(min=1, max=20))
+    reps = fields.String(required=True, validate=validate.Length(min=1, max=20))
+    done = fields.Boolean(load_default=True)
+
+
 class TherapySessionSchema(SQLAlchemyAutoSchema):
     class Meta:
         model = TherapySession
@@ -104,8 +128,12 @@ class TherapySessionSchema(SQLAlchemyAutoSchema):
     appointment_id = fields.Integer(required=True)
     session_date = fields.Date(required=True)
     techniques = fields.String(required=True)
-    pain_level = fields.Integer(required=True)
+    pain_level = fields.Integer(required=True, validate=validate.Range(min=0, max=10))
     progress_notes = fields.String(required=True)
+    pain_before = fields.Integer(load_default=None, allow_none=True, validate=validate.Range(min=0, max=10))
+    duration_min = fields.Integer(load_default=None, allow_none=True, validate=validate.Range(min=1, max=480))
+    measurements = fields.List(fields.Nested(SessionMeasurementSchema), load_default=list)
+    exercises = fields.List(fields.Nested(SessionExerciseSchema), load_default=list)
 
 
 class BillingSchema(SQLAlchemyAutoSchema):

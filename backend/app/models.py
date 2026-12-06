@@ -78,6 +78,23 @@ class TherapySession(db.Model):
     techniques = db.Column(db.String(255), nullable=False)
     pain_level = db.Column(db.SmallInteger, nullable=False)
     progress_notes = db.Column(db.String(255), nullable=False)
+    pain_before = db.Column(db.SmallInteger, nullable=True)
+    duration_min = db.Column(db.SmallInteger, nullable=True)
+
+    measurements = db.relationship(
+        "SessionMeasurement",
+        backref="session",
+        lazy=True,
+        cascade="all, delete-orphan",
+        order_by="SessionMeasurement.position",
+    )
+    exercises = db.relationship(
+        "SessionExercise",
+        backref="session",
+        lazy=True,
+        cascade="all, delete-orphan",
+        order_by="SessionExercise.position",
+    )
 
 
 class Billing(db.Model):
@@ -143,3 +160,29 @@ class TemplateExercise(db.Model):
     name = db.Column(db.String(80), nullable=False)
     sets = db.Column(db.SmallInteger, nullable=False)
     reps = db.Column(db.String(20), nullable=False)
+
+
+class SessionMeasurement(db.Model):
+    """Range of motion measured in a session, e.g. knee flexion = 115 degrees."""
+
+    __tablename__ = "session_measurements"
+
+    measurement_id = db.Column(db.Integer, primary_key=True)
+    session_id = db.Column(db.Integer, db.ForeignKey("therapy_sessions.session_id"), nullable=False)
+    position = db.Column(db.Integer, nullable=False, default=0)
+    movement = db.Column(db.String(60), nullable=False)
+    degrees = db.Column(db.SmallInteger, nullable=False)
+
+
+class SessionExercise(db.Model):
+    """An exercise prescribed in a session and whether the patient completed it."""
+
+    __tablename__ = "session_exercises"
+
+    exercise_id = db.Column(db.Integer, primary_key=True)
+    session_id = db.Column(db.Integer, db.ForeignKey("therapy_sessions.session_id"), nullable=False)
+    position = db.Column(db.Integer, nullable=False, default=0)
+    name = db.Column(db.String(80), nullable=False)
+    sets = db.Column(db.SmallInteger, nullable=False)
+    reps = db.Column(db.String(20), nullable=False)
+    done = db.Column(db.Boolean, nullable=False, default=True)

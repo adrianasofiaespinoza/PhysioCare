@@ -1,11 +1,23 @@
-from flask import Blueprint, request
+from flask import Blueprint, jsonify, request
+from marshmallow import EXCLUDE, ValidationError
 
 from ..extensions import db
-from ..models import TherapySession
+from ..models import SessionExercise, SessionMeasurement, TherapySession
 from ..schemas import TherapySessionSchema
 from . import _crud
 
 bp = Blueprint("therapy_sessions", __name__)
+
+CHILDREN = {"measurements": SessionMeasurement, "exercises": SessionExercise}
+
+
+def _children(data: dict) -> dict:
+    """Turn the nested lists of the payload into model instances, keeping their order."""
+    return {
+        key: [model(position=i, **item) for i, item in enumerate(data.pop(key))]
+        for key, model in CHILDREN.items()
+        if key in data
+    }
 
 
 @bp.get("/therapy_sessions")
@@ -15,14 +27,28 @@ def list_therapy_sessions():
 
 @bp.post("/therapy_session")
 def create_therapy_session():
-    return _crud.create(TherapySession, TherapySessionSchema, request.get_json(silent=True))
+    try:
+        data = TherapySessionSchema().load(request.get_json(silent=True) or {})
+    except ValidationError as error:
+        return jsonify({"error": str(error.messages)}), 400
+    children = _children(data)
+    return _crud.save_new(TherapySession(**data, **children), TherapySessionSchema)
 
 
 @bp.put("/therapy_session/<int:session_id>")
 def update_therapy_session(session_id):
-    return _crud.update(
-        TherapySession, TherapySessionSchema, session_id, request.get_json(silent=True), "Therapy session"
-    )
+    """Partial update; ``measurements`` or ``exercises``, if sent, replace the whole list."""
+    session = db.session.get(TherapySession, session_id)
+    if session is None:
+        return jsonify({"message": "Therapy session not found"}), 404
+    try:
+        data = TherapySessionSchema().load(request.get_json(silent=True) or {}, partial=True, unknown=EXCLUDE)
+    except ValidationError as error:
+        return jsonify({"error": str(error.messages)}), 400
+    for field, value in {**data, **_children(data)}.items():
+        setattr(session, field, value)
+    db.session.commit()
+    return jsonify({"message": "Therapy session updated successfully"})
 
 
 @bp.delete("/therapy_session/<int:session_id>")
