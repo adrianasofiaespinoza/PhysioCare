@@ -18,7 +18,10 @@ def create(model, schema_cls, payload):
     except ValidationError as error:
         return jsonify({"error": str(error.messages)}), 400
 
-    instance = model(**data)
+    return save_new(model(**data), schema_cls)
+
+
+def save_new(instance, schema_cls):
     try:
         db.session.add(instance)
         db.session.commit()

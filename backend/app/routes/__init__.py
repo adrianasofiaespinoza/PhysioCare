@@ -1,4 +1,14 @@
-from . import appointments, billings, patients, physiotherapists, reports, therapy_sessions, treatment_plans
+from . import (
+    appointments,
+    billings,
+    patients,
+    physiotherapists,
+    reports,
+    rooms,
+    therapy_sessions,
+    treatment_plans,
+    waitlist,
+)
 
 BLUEPRINTS = [
     physiotherapists.bp,
@@ -8,4 +18,6 @@ BLUEPRINTS = [
     therapy_sessions.bp,
     billings.bp,
     reports.bp,
+    rooms.bp,
+    waitlist.bp,
 ]

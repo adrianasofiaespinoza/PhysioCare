@@ -1,9 +1,20 @@
 """Marshmallow schemas: validate incoming JSON and serialize models."""
 
-from marshmallow import fields
+from marshmallow import fields, validate
 from marshmallow_sqlalchemy import SQLAlchemyAutoSchema
 
-from .models import Appointment, Billing, Patient, Physiotherapist, TherapySession, TreatmentPlan
+from .models import (
+    Appointment,
+    Billing,
+    Patient,
+    Physiotherapist,
+    Room,
+    TherapySession,
+    TreatmentPlan,
+    WaitlistEntry,
+)
+
+PRIORITIES = ("high", "medium", "low")
 
 
 class PhysiotherapistSchema(SQLAlchemyAutoSchema):
@@ -57,6 +68,7 @@ class AppointmentSchema(SQLAlchemyAutoSchema):
     patient_id = fields.Integer(required=True)
     therapist_id = fields.Integer(required=True)
     plan_id = fields.Integer(load_default=None, allow_none=True)
+    room_id = fields.Integer(load_default=None, allow_none=True)
     app_date = fields.Date(required=True)
     app_time = fields.Time(required=True)
     app_status = fields.String(required=True)
@@ -86,3 +98,23 @@ class BillingSchema(SQLAlchemyAutoSchema):
     method = fields.String(required=True)
     payment_status = fields.String(required=True)
     notes = fields.String(required=True)
+
+
+class RoomSchema(SQLAlchemyAutoSchema):
+    class Meta:
+        model = Room
+
+    room_id = fields.Integer(dump_only=True)
+    name = fields.String(required=True, validate=validate.Length(min=1, max=40))
+    active = fields.Boolean(load_default=True)
+
+
+class WaitlistEntrySchema(SQLAlchemyAutoSchema):
+    class Meta:
+        model = WaitlistEntry
+
+    entry_id = fields.Integer(dump_only=True)
+    patient_id = fields.Integer(required=True)
+    reason = fields.String(required=True, validate=validate.Length(min=1, max=120))
+    priority = fields.String(required=True, validate=validate.OneOf(PRIORITIES))
+    created_on = fields.Date(load_default=None)

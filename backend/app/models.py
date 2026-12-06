@@ -58,6 +58,7 @@ class Appointment(db.Model):
     patient_id = db.Column(db.Integer, db.ForeignKey("patients.patient_id"), nullable=False)
     therapist_id = db.Column(db.Integer, db.ForeignKey("physiotherapists.therapist_id"), nullable=False)
     plan_id = db.Column(db.Integer, db.ForeignKey("treatment_plans.plan_id"), nullable=True)
+    room_id = db.Column(db.Integer, db.ForeignKey("rooms.room_id"), nullable=True)
     app_date = db.Column(db.Date, nullable=False)
     app_time = db.Column(db.Time, nullable=False)
     app_status = db.Column(db.String(20), nullable=False)
@@ -88,3 +89,27 @@ class Billing(db.Model):
     method = db.Column(db.String(20), nullable=False)
     payment_status = db.Column(db.String(20), nullable=False)
     notes = db.Column(db.String(255), nullable=False)
+
+
+class Room(db.Model):
+    """A treatment room of the clinic; appointments can be assigned to one."""
+
+    __tablename__ = "rooms"
+
+    room_id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(40), nullable=False, unique=True)
+    active = db.Column(db.Boolean, nullable=False, default=True)
+
+
+class WaitlistEntry(db.Model):
+    """A patient waiting for a free slot, with the reason and a priority."""
+
+    __tablename__ = "waitlist"
+
+    entry_id = db.Column(db.Integer, primary_key=True)
+    patient_id = db.Column(db.Integer, db.ForeignKey("patients.patient_id"), nullable=False)
+    reason = db.Column(db.String(120), nullable=False)
+    priority = db.Column(db.String(10), nullable=False)
+    created_on = db.Column(db.Date, nullable=False)
+
+    patient = db.relationship("Patient")

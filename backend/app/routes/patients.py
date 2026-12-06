@@ -4,7 +4,7 @@ from ..extensions import db
 from ..models import Appointment, Billing, Patient, TherapySession, TreatmentPlan
 from ..schemas import AppointmentSchema, BillingSchema, PatientSchema, TreatmentPlanSchema
 from . import _crud
-from .cascades import delete_appointments_and_plans
+from .cascades import delete_patient_records
 
 bp = Blueprint("patients", __name__)
 
@@ -30,7 +30,7 @@ def delete_patient(patient_id):
         db.session.get(Patient, patient_id),
         "Patient",
         patient_id,
-        lambda: delete_appointments_and_plans(patient_id=patient_id),
+        lambda: delete_patient_records(patient_id),
     )
 
 
