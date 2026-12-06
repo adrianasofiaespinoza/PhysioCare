@@ -24,6 +24,7 @@ export interface Therapist {
   hire_date: string;
   license_no: string;
   active: boolean;
+  gender?: string | null;
 }
 
 export interface TreatmentPlan {
@@ -145,6 +146,9 @@ export interface ClinicSettings {
   opening_hour: number;
   closing_hour: number;
   working_days: string;
+  user_name: string;
+  user_role: string;
+  user_avatar: string;
 }
 
 export interface PeriodTotals {

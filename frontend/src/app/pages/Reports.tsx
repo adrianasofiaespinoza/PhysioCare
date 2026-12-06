@@ -1,10 +1,9 @@
-import { ArrowDown, ArrowUp, BarChart3, CalendarDays, Coins, Download, Heart, Layers, TrendingUp, User, Users } from "lucide-react";
+import { BarChart3, CalendarDays, Coins, Download, Heart, Layers, TrendingUp, User, Users } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { api, errorMessage, type ReportSummary } from "../../services/api";
-import { Avatar, Badge, Button, EmptyState, Input, Panel, PanelHeader, ProgressBar, Select } from "../components/common";
+import { Avatar, Badge, StatCard, Button, EmptyState, Input, Panel, PanelHeader, ProgressBar, Select } from "../components/common";
 import { PageHeader } from "../components/shell";
-import { cn } from "../lib/cn";
 import { useData } from "../data";
 import { change, formatDate, money, percent, toISODate } from "../lib/format";
 
@@ -62,7 +61,7 @@ function downloadCsv(report: ReportSummary) {
 }
 
 export function Reports() {
-  const { settings, appointments, billings, patients, plans } = useData();
+  const { settings, appointments, billings, patients, plans, therapists } = useData();
   const currency = settings?.currency ?? "USD";
   const [preset, setPreset] = useState<Preset>("last-3");
   const [range, setRange] = useState<[string, string]>(() => presetRange("last-3"));
@@ -136,10 +135,10 @@ export function Reports() {
       )}
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi icon={Users} tone="bg-[#e3f3ef] text-brand" label="Total patients" value={current ? String(current.patients) : "—"} delta={current && previous ? change(current.patients, previous.patients) : null} />
-        <Kpi icon={CalendarDays} tone="bg-[#eceefb] text-[#6b5fc7]" label="Appointments" value={current ? String(current.appointments) : "—"} delta={current && previous ? change(current.appointments, previous.appointments) : null} />
-        <Kpi icon={Layers} tone="bg-[#fdf1dc] text-[#b7791f]" label="Discharge rate" value={percent(report?.plans.discharge_rate)} note={report ? `${report.plans.completed} of ${report.plans.completed + report.plans.ongoing} plans completed` : undefined} />
-        <Kpi icon={BarChart3} tone="bg-[#e3effb] text-[#2f6fb5]" label="Revenue" value={current ? money(current.revenue, currency) : "—"} delta={current && previous ? change(Number(current.revenue), Number(previous.revenue)) : null} />
+        <StatCard icon={Users} tone="bg-[#e3f3ef] text-brand" label="Total patients" value={current ? String(current.patients) : "—"} delta={current && previous ? change(current.patients, previous.patients) : null} />
+        <StatCard icon={CalendarDays} tone="bg-[#eceefb] text-[#6b5fc7]" label="Appointments" value={current ? String(current.appointments) : "—"} delta={current && previous ? change(current.appointments, previous.appointments) : null} />
+        <StatCard icon={Layers} tone="bg-[#fdf1dc] text-[#b7791f]" label="Discharge rate" value={percent(report?.plans.discharge_rate)} note={report ? `${report.plans.completed} of ${report.plans.completed + report.plans.ongoing} plans completed` : undefined} />
+        <StatCard icon={BarChart3} tone="bg-[#e3effb] text-[#2f6fb5]" label="Revenue" value={current ? money(current.revenue, currency) : "—"} delta={current && previous ? change(Number(current.revenue), Number(previous.revenue)) : null} />
       </div>
 
       <div className="mb-6 grid gap-6 xl:grid-cols-[1.4fr_1fr_1fr]">
@@ -215,7 +214,7 @@ export function Reports() {
               <ul className="space-y-3.5">
                 {report.by_therapist.map((t) => (
                   <li key={t.therapist_id} className="flex items-center gap-3">
-                    <Avatar text={t.name.split(" ").map((w) => w[0]).join("").slice(0, 2)} seed={t.therapist_id} size="sm" />
+                    <Avatar text={t.name.split(" ").map((w) => w[0]).join("").slice(0, 2)} seed={t.therapist_id} person={therapists.find((x) => x.therapist_id === t.therapist_id)} size="sm" />
                     <span className="w-28 truncate text-sm font-semibold">{t.name}</span>
                     <ProgressBar value={t.attended / maxTherapist} className="h-2.5 flex-1" />
                     <span className="w-8 text-right text-sm font-bold">{t.attended}</span>
@@ -254,33 +253,6 @@ export function Reports() {
         </ChartCard>
       </div>
     </>
-  );
-}
-
-function Kpi({ icon: Icon, tone, label, value, delta, note }: { icon: typeof Users; tone: string; label: string; value: string; delta?: number | null; note?: string }) {
-  return (
-    <Panel className="flex items-center gap-4 p-5">
-      <span className={cn("inline-flex size-14 shrink-0 items-center justify-center rounded-full", tone)}>
-        <Icon className="size-6" />
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="font-semibold text-[#4d5f62]">{label}</p>
-        <div className="flex flex-wrap items-end justify-between gap-x-3">
-          <p className="text-3xl font-extrabold">{value}</p>
-          {delta !== undefined && delta !== null ? (
-            <p className={cn("text-right text-sm font-bold", delta >= 0 ? "text-[#1f8a57]" : "text-[#c24141]")}>
-              <span className="inline-flex items-center gap-0.5">
-                {delta >= 0 ? <ArrowUp className="size-4" /> : <ArrowDown className="size-4" />}
-                {percent(Math.abs(delta))}
-              </span>
-              <span className="block text-xs font-normal text-ink-soft">vs. previous period</span>
-            </p>
-          ) : (
-            note && <p className="text-xs text-ink-soft">{note}</p>
-          )}
-        </div>
-      </div>
-    </Panel>
   );
 }
 

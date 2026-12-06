@@ -336,7 +336,7 @@ export function Agenda({ param, onNavigate }: { param?: string; onNavigate: (nav
                   const patient = patients.find((p) => p.patient_id === entry.patient_id);
                   return (
                     <li key={entry.entry_id} className="flex items-center gap-3 py-3">
-                      <Avatar text={initials(patient)} seed={entry.patient_id} />
+                      <Avatar text={initials(patient)} seed={entry.patient_id} person={patient} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-bold">{entry.patient_name}</span>
                         <span className="block truncate text-sm text-ink-soft">{entry.reason}</span>

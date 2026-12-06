@@ -1,25 +1,27 @@
-import { Building2, Check, Clock, DoorOpen, MapPin, Phone, Plus, Store, Trash2 } from "lucide-react";
+import { Building2, Check, Clock, DoorOpen, MapPin, Phone, Plus, RefreshCw, Store, Trash2, UserRound } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { api, errorMessage, type ClinicSettings, type Room } from "../../services/api";
 import { Button, ConfirmDialog, EmptyState, Field, FormError, IconButton, IconTile, Input, Panel, Select, Textarea } from "../components/common";
 import { PageHeader } from "../components/shell";
 import { cn } from "../lib/cn";
 import { useData } from "../data";
+import { userAvatarUri } from "../lib/avatar";
 import { WEEKDAYS } from "../lib/format";
 
-type Section = "profile" | "hours" | "rooms";
+type Section = "profile" | "user" | "hours" | "rooms";
 
 const SECTIONS: { value: Section; label: string; icon: typeof Store }[] = [
   { value: "profile", label: "Clinic profile", icon: Store },
+  { value: "user", label: "Your profile", icon: UserRound },
   { value: "hours", label: "Opening hours", icon: Clock },
   { value: "rooms", label: "Rooms", icon: DoorOpen },
 ];
 
 const CURRENCIES = ["USD", "EUR", "PEN", "COP", "MXN", "CLP", "ARS"];
 
-export function Settings() {
+export function Settings({ param }: { param?: string }) {
   const { settings } = useData();
-  const [section, setSection] = useState<Section>("profile");
+  const [section, setSection] = useState<Section>(SECTIONS.some((s) => s.value === param) ? (param as Section) : "profile");
 
   return (
     <>
@@ -39,6 +41,7 @@ export function Settings() {
           ))}
         </Panel>
         {settings && section === "profile" && <ProfileSection settings={settings} />}
+        {settings && section === "user" && <UserSection settings={settings} />}
         {settings && section === "hours" && <HoursSection settings={settings} />}
         {section === "rooms" && <RoomsSection />}
       </div>
@@ -182,6 +185,42 @@ function ProfileSection({ settings }: { settings: ClinicSettings }) {
       </div>
       <div className="mt-4">
         <FormError message={s.error} />
+      </div>
+    </SectionShell>
+  );
+}
+
+function UserSection({ settings }: { settings: ClinicSettings }) {
+  const { therapists } = useData();
+  const s = useSettingsDraft(settings);
+  return (
+    <SectionShell
+      icon={UserRound}
+      title="Your profile"
+      description="Name, role and avatar shown in the top bar and on the home screen."
+      actions={<SaveActions dirty={s.dirty} saving={s.saving} saved={s.saved} onSave={s.save} onCancel={s.reset} />}
+    >
+      <div className="flex max-w-2xl flex-col gap-6 sm:flex-row sm:items-start">
+        <div className="flex flex-col items-center gap-3">
+          <img src={userAvatarUri(s.draft, therapists)} alt="" className="size-28 rounded-full" />
+          <Button
+            variant="secondary"
+            icon={RefreshCw}
+            onClick={() => s.setDraft((d) => ({ ...d, user_avatar: Math.random().toString(36).slice(2, 10) }))}
+          >
+            New avatar
+          </Button>
+        </div>
+        <div className="grid flex-1 grid-cols-[minmax(0,1fr)] gap-4">
+          <Field label="Name" required>
+            <Input value={s.draft.user_name} onChange={s.set("user_name")} maxLength={60} />
+          </Field>
+          <Field label="Role">
+            <Input value={s.draft.user_role} onChange={s.set("user_role")} maxLength={40} placeholder="Physiotherapist, Front desk..." />
+          </Field>
+          <p className="text-sm text-ink-soft">There are no user accounts: this profile is shared by everyone using this clinic.</p>
+          <FormError message={s.error} />
+        </div>
       </div>
     </SectionShell>
   );

@@ -206,6 +206,7 @@ export function TherapistForm({ open, onClose, record }: DialogProps<Therapist>)
       email: record?.email ?? "",
       hire_date: record?.hire_date ?? todayISO(),
       active: record ? String(record.active) : "true",
+      gender: record?.gender ?? "",
     },
     open,
   );
@@ -213,8 +214,8 @@ export function TherapistForm({ open, onClose, record }: DialogProps<Therapist>)
 
   const save = () =>
     form.submit(async () => {
-      missing(values, Object.keys(values));
-      const payload = { ...values, active: values.active === "true" };
+      missing(values, Object.keys(values).filter((key) => key !== "gender"));
+      const payload = { ...values, active: values.active === "true", gender: values.gender || null };
       if (record) await api.put(`/physiotherapist/${record.therapist_id}`, payload);
       else await api.post("/physiotherapist", payload);
       await reload("therapists");
@@ -249,6 +250,14 @@ export function TherapistForm({ open, onClose, record }: DialogProps<Therapist>)
           <Select value={values.active} onChange={set("active")}>
             <option value="true">Active</option>
             <option value="false">Inactive</option>
+          </Select>
+        </Field>
+        <Field label="Gender">
+          <Select value={values.gender} onChange={set("gender")}>
+            <option value="">Not specified</option>
+            <option value="F">Female</option>
+            <option value="M">Male</option>
+            <option value="O">Other</option>
           </Select>
         </Field>
       </Grid>

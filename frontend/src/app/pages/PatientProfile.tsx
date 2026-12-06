@@ -33,7 +33,7 @@ export function PatientProfile({ patient, onNavigate }: { patient: Patient; onNa
 
       <Panel className="mb-6 flex flex-col gap-5 p-6 lg:flex-row lg:items-center">
         <div className="flex items-center gap-4">
-          <Avatar text={initials(patient)} seed={patient.patient_id} size="lg" />
+          <Avatar text={initials(patient)} seed={patient.patient_id} person={patient} size="lg" />
           <div>
             <h1 className="text-2xl font-extrabold">{fullName(patient)}</h1>
             <p className="text-sm text-ink-soft">

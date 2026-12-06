@@ -146,7 +146,7 @@ export function Patients({ param, onNavigate }: { param?: string; onNavigate: (n
                     <tr key={patient.patient_id} className="hover:bg-[#f7fbfa]">
                       <td className="px-5 py-3">
                         <button type="button" className="flex items-center gap-3 text-left" onClick={() => onNavigate({ view: "patients", param: String(patient.patient_id) })}>
-                          <Avatar text={initials(patient)} seed={patient.patient_id} />
+                          <Avatar text={initials(patient)} seed={patient.patient_id} person={patient} />
                           <span className="font-bold whitespace-nowrap hover:text-brand">{fullName(patient)}</span>
                         </button>
                       </td>
@@ -155,7 +155,7 @@ export function Patients({ param, onNavigate }: { param?: string; onNavigate: (n
                       <td className="px-3 py-3 whitespace-nowrap">
                         {therapist ? (
                           <span className="flex items-center gap-2">
-                            <Avatar text={initials(therapist)} seed={therapist.therapist_id} size="sm" />
+                            <Avatar text={initials(therapist)} seed={therapist.therapist_id} person={therapist} size="sm" />
                             {shortName(therapist)}
                           </span>
                         ) : (
@@ -221,7 +221,7 @@ export function Patients({ param, onNavigate }: { param?: string; onNavigate: (n
                 return (
                   <li key={patient.patient_id}>
                     <button type="button" className="flex w-full items-center gap-3 rounded-xl py-2 text-left hover:bg-mint" onClick={() => onNavigate({ view: "patients", param: String(patient.patient_id) })}>
-                      <Avatar text={initials(patient)} seed={patient.patient_id} />
+                      <Avatar text={initials(patient)} seed={patient.patient_id} person={patient} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-bold">{fullName(patient)}</span>
                         <span className="block truncate text-sm text-ink-soft">{plan?.diagnosis ?? "No treatment plan yet"}</span>

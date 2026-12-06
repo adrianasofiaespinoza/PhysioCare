@@ -44,7 +44,7 @@ export function Staff() {
               return (
                 <Panel key={therapist.therapist_id} className={therapist.active ? "p-5" : "p-5 opacity-70"}>
                   <div className="flex items-start gap-4">
-                    <Avatar text={initials(therapist)} seed={therapist.therapist_id} size="lg" />
+                    <Avatar text={initials(therapist)} seed={therapist.therapist_id} person={therapist} size="lg" />
                     <div className="min-w-0 flex-1">
                       <p className="text-lg font-bold">{fullName(therapist)}</p>
                       <p className="flex items-center gap-1.5 text-sm text-ink-soft">

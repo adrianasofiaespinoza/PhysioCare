@@ -126,7 +126,7 @@ export function Sessions({ onNavigate }: { onNavigate: (nav: Navigation) => void
               </div>
               <div className="flex flex-wrap items-center gap-x-8 gap-y-4 px-5 py-5">
                 <button type="button" className="flex items-center gap-3 text-left" onClick={() => patient && onNavigate({ view: "patients", param: String(patient.patient_id) })}>
-                  <Avatar text={initials(patient)} seed={patient?.patient_id ?? 0} size="lg" />
+                  <Avatar text={initials(patient)} seed={patient?.patient_id ?? 0} person={patient} size="lg" />
                   <span>
                     <span className="block text-xl font-bold">{fullName(patient)}</span>
                     <span className="block text-sm text-ink-soft">

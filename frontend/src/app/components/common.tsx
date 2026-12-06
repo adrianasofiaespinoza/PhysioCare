@@ -1,5 +1,5 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import { Loader2, MoreHorizontal, X, type LucideIcon } from "lucide-react";
+import { ArrowDown, ArrowUp, Loader2, MoreHorizontal, X, type LucideIcon } from "lucide-react";
 import {
   useEffect,
   useRef,
@@ -10,7 +10,9 @@ import {
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from "react";
+import { avatarUri } from "../lib/avatar";
 import { cn } from "../lib/cn";
+import { percent } from "../lib/format";
 
 // ── Layout blocks ────────────────────────────────────────────────────────────────
 
@@ -138,12 +140,76 @@ export function Badge({ tone = "gray", icon: Icon, children, className }: { tone
 
 const AVATAR_TONES = ["bg-[#dff3ee] text-[#1d7a6d]", "bg-[#e3effb] text-[#2f6fb5]", "bg-[#eeeafb] text-[#6b5fc7]", "bg-[#fdf1dc] text-[#a86d12]"];
 
-export function Avatar({ text, seed = 0, size = "md" }: { text: string; seed?: number; size?: "sm" | "md" | "lg" }) {
+type AvatarPerson = { first_name: string; last_name: string; gender?: string | null };
+
+/** Illustrated avatar for a person (or for an explicit seed); falls back to initials. */
+export function Avatar({
+  text,
+  seed = 0,
+  size = "md",
+  person,
+  image,
+}: {
+  text: string;
+  seed?: number;
+  size?: "sm" | "md" | "lg";
+  person?: AvatarPerson | null;
+  image?: string;
+}) {
   const sizes = { sm: "size-8 text-xs", md: "size-10 text-sm", lg: "size-14 text-lg" };
+  const avatarSeed = image || (person ? `${person.first_name} ${person.last_name}` : "");
+  if (avatarSeed) {
+    return <img src={avatarUri(avatarSeed, person?.gender)} alt="" className={cn("shrink-0 rounded-full", sizes[size])} />;
+  }
   return (
     <span className={cn("inline-flex shrink-0 items-center justify-center rounded-full font-bold", sizes[size], AVATAR_TONES[seed % AVATAR_TONES.length])}>
       {text}
     </span>
+  );
+}
+
+/** Summary card with a value and, optionally, its change against a previous period. */
+export function StatCard({
+  icon: Icon,
+  tone,
+  label,
+  value,
+  delta,
+  deltaLabel = "vs. previous period",
+  note,
+}: {
+  icon: LucideIcon;
+  tone: string;
+  label: string;
+  value: string;
+  delta?: number | null;
+  deltaLabel?: string;
+  note?: string;
+}) {
+  return (
+    <Panel className="flex items-center gap-4 p-5">
+      <span className={cn("inline-flex size-14 shrink-0 items-center justify-center rounded-full", tone)}>
+        <Icon className="size-6" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="font-semibold text-[#4d5f62]">{label}</p>
+        <div className="flex flex-wrap items-end justify-between gap-x-3">
+          <p className="text-3xl font-extrabold">{value}</p>
+          {delta !== undefined && delta !== null ? (
+            <p className={cn("text-right text-sm font-bold", delta > 0 ? "text-[#1f8a57]" : delta < 0 ? "text-[#c24141]" : "text-ink-soft")}>
+              <span className="inline-flex items-center gap-0.5">
+                {delta > 0 && <ArrowUp className="size-4" />}
+                {delta < 0 && <ArrowDown className="size-4" />}
+                {delta === 0 ? "No change" : percent(Math.abs(delta))}
+              </span>
+              <span className="block text-xs font-normal text-ink-soft">{deltaLabel}</span>
+            </p>
+          ) : (
+            note && <p className="text-xs text-ink-soft">{note}</p>
+          )}
+        </div>
+      </div>
+    </Panel>
   );
 }
 

@@ -100,7 +100,7 @@ export function Treatments({ onNavigate }: { onNavigate: (nav: Navigation) => vo
                     className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 rounded-2xl border border-line px-4 py-4 hover:shadow-sm md:grid-cols-[minmax(0,1.7fr)_auto_minmax(0,1.1fr)_minmax(0,0.9fr)_auto_auto]"
                   >
                     <button type="button" className="flex min-w-0 items-center gap-3 text-left" onClick={() => onNavigate({ view: "patients", param: String(plan.patient_id) })}>
-                      <Avatar text={initials(patient)} seed={plan.patient_id} size="lg" />
+                      <Avatar text={initials(patient)} seed={plan.patient_id} person={patient} size="lg" />
                       <span className="min-w-0">
                         <span className="block truncate text-[17px] font-bold">{fullName(patient)}</span>
                         <span className="block truncate text-sm text-[#4d5f62]">{plan.diagnosis}</span>

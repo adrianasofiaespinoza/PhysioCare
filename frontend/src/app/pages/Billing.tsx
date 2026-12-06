@@ -137,7 +137,7 @@ export function BillingPage({ onNavigate }: { onNavigate: (nav: Navigation) => v
                       </td>
                       <td className="px-3 py-3">
                         <button type="button" className="flex items-center gap-2.5 font-semibold" onClick={() => patient && onNavigate({ view: "patients", param: String(patient.patient_id) })}>
-                          <Avatar text={initials(patient)} seed={patient?.patient_id ?? 0} size="sm" />
+                          <Avatar text={initials(patient)} seed={patient?.patient_id ?? 0} person={patient} size="sm" />
                           {fullName(patient)}
                         </button>
                       </td>

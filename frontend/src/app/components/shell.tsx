@@ -2,6 +2,7 @@ import {
   BarChart3,
   Bell,
   CalendarDays,
+  ChevronDown,
   CircleHelp,
   CreditCard,
   Home,
@@ -17,6 +18,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useData } from "../data";
+import { userAvatar } from "../lib/avatar";
 import { formatTime, fullName, relativeDay, sortAppointments, todayISO, addDays, toISODate } from "../lib/format";
 import { Avatar } from "./common";
 import { cn } from "../lib/cn";
@@ -234,8 +236,8 @@ function Notifications({ onNavigate }: { onNavigate: (nav: Navigation) => void }
 }
 
 function Topbar({ onNavigate, onMenu }: { onNavigate: (nav: Navigation) => void; onMenu: () => void }) {
-  const { settings } = useData();
-  const clinic = settings?.clinic_name ?? "PhysioCare";
+  const { settings, therapists } = useData();
+  const userName = settings?.user_name ?? "";
   return (
     <header className="flex items-center gap-4 px-4 pt-5 pb-2 sm:px-8">
       <button type="button" aria-label="Open menu" onClick={onMenu} className="text-ink lg:hidden">
@@ -253,13 +255,19 @@ function Topbar({ onNavigate, onMenu }: { onNavigate: (nav: Navigation) => void;
         >
           <CircleHelp className="size-[22px]" />
         </a>
-        <div className="ml-2 hidden items-center gap-3 border-l border-line pl-5 md:flex">
-          <Avatar text={clinic.slice(0, 2).toUpperCase()} />
-          <div className="leading-tight">
-            <p className="font-bold">{clinic}</p>
-            <p className="text-sm text-ink-soft">Front desk</p>
-          </div>
-        </div>
+        <button
+          type="button"
+          onClick={() => onNavigate({ view: "settings", param: "user" })}
+          title="Edit your profile"
+          className="ml-2 hidden items-center gap-3 border-l border-line pl-5 text-left md:flex"
+        >
+          <Avatar text={userName.slice(0, 2).toUpperCase()} {...(settings ? userAvatar(settings, therapists) : {})} size="lg" />
+          <span className="leading-tight">
+            <span className="block font-bold">{userName}</span>
+            <span className="block text-sm text-ink-soft">{settings?.user_role}</span>
+          </span>
+          <ChevronDown className="size-4 text-ink-soft" />
+        </button>
       </div>
     </header>
   );

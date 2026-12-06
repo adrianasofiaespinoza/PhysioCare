@@ -34,7 +34,7 @@ function Screens() {
       case "staff":
         return <Staff />;
       case "settings":
-        return <Settings />;
+        return <Settings key={key} param={nav.param} />;
       default:
         return <Home onNavigate={setNav} />;
     }

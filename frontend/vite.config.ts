@@ -8,7 +8,7 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: { charts: ['recharts'], vendor: ['react', 'react-dom', '@radix-ui/react-dialog', 'lucide-react'] },
+        manualChunks: { charts: ['recharts'], avatars: ['@dicebear/core', '@dicebear/notionists'], vendor: ['react', 'react-dom', '@radix-ui/react-dialog', 'lucide-react'] },
       },
     },
   },
