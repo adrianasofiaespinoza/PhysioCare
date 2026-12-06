@@ -1,5 +1,7 @@
 """Database models. Table and column names match the original MySQL schema."""
 
+from datetime import date
+
 from .extensions import db
 
 
@@ -31,6 +33,7 @@ class Patient(db.Model):
     phone_number = db.Column(db.String(11), nullable=False)
     email = db.Column(db.String(30), nullable=False)
     address = db.Column(db.String(40), nullable=False)
+    registered_on = db.Column(db.Date, nullable=True, default=date.today)
 
     appointments = db.relationship("Appointment", backref="patient", lazy=True)
     treatment_plans = db.relationship("TreatmentPlan", backref="patient", lazy=True)

@@ -51,6 +51,7 @@ class PatientSchema(SQLAlchemyAutoSchema):
     phone_number = fields.String(required=True)
     email = fields.String(required=True)
     address = fields.String(required=True)
+    registered_on = fields.Date()
 
 
 class TreatmentPlanSchema(SQLAlchemyAutoSchema):
