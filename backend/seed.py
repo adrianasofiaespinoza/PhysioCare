@@ -56,14 +56,14 @@ PATIENTS = [
     ("Paula", "García", date(1995, 10, 29), "F", "Calle Guayaquil", 0),
 ]
 
-# patient, therapist, diagnosis, frequency, phase, status, weeks since start, weeks of treatment
+# patient, therapist, diagnosis, frequency, phase, status, weeks since start, weeks of treatment, hour
 PLANS = [
-    (0, 0, "ACL knee rehabilitation", "2 times/week", "Strengthening", "Active", 3, 8),
-    (2, 3, "Post-surgery hip mobility", "3 times/week", "Mobility", "Active", 2, 6),
-    (4, 1, "Stroke motor recovery", "weekly", "Recovery", "Active", 4, 10),
-    (5, 2, "Chronic neck pain", "2 times/week", "Mobility", "Paused", 6, 8),
-    (1, 0, "Ankle sprain", "2 times/week", "Return to sport", "Completed", 14, 6),
-    (3, 3, "Lower back pain", "weekly", "Recovery", "Completed", 18, 8),
+    (0, 0, "ACL knee rehabilitation", "2 times/week", "Strengthening", "Active", 3, 8, 9),
+    (2, 3, "Post-surgery hip mobility", "3 times/week", "Mobility", "Active", 2, 6, 11),
+    (4, 1, "Stroke motor recovery", "weekly", "Recovery", "Active", 4, 10, 10),
+    (5, 2, "Chronic neck pain", "2 times/week", "Mobility", "Paused", 6, 8, 14),
+    (1, 0, "Ankle sprain", "2 times/week", "Return to sport", "Completed", 14, 6, 12),
+    (3, 3, "Lower back pain", "weekly", "Recovery", "Completed", 18, 8, 13),
 ]
 
 ROOMS = ["Room 1", "Room 2", "Gym"]
@@ -88,6 +88,20 @@ TEMPLATES = [
 
 WAITLIST = [(10, "Knee injury", "high", 0), (11, "Low back pain", "medium", 1), (6, "Shoulder injury", "low", 3)]
 
+TECHNIQUES = [
+    "Manual therapy and guided mobility exercises.",
+    "Strengthening and neuromuscular control work. Load increased progressively.",
+    "Joint mobilization, stretching and home exercise review.",
+    "Balance and proprioception training with functional exercises.",
+]
+
+OBSERVATIONS = [
+    "Good tolerance to exercise, no increase in pain.",
+    "Range of motion improving. Keep progressing strength and load control.",
+    "Less pain at rest. Patient follows the home exercise plan.",
+    "Stable compared with the last session; repeat the same load next time.",
+]
+
 MOVEMENT_BY_DIAGNOSIS = {
     "knee": "Knee flexion",
     "hip": "Hip flexion",
@@ -106,6 +120,13 @@ def months_ago(today: date, months: int) -> date:
     while month < 1:
         year, month = year - 1, month + 12
     return date(year, month, min(today.day, 28))
+
+
+def working_day(day: date, step: int = 1) -> date:
+    """``day`` itself if it is a weekday, otherwise the next (step=1) or previous (step=-1) weekday."""
+    while day.weekday() >= 5:
+        day += timedelta(days=step)
+    return day
 
 
 def movement_for(diagnosis: str) -> str | None:
@@ -181,8 +202,9 @@ def seed(reset: bool = False) -> None:
         )
 
     plans = []
-    for patient_index, therapist_index, diagnosis, frequency, phase, status, started, weeks in PLANS:
-        start = today - timedelta(weeks=started)
+    for patient_index, therapist_index, diagnosis, frequency, phase, status, started, weeks, hour in PLANS:
+        # Plans start on a Monday, so weekly plans fall on a working day.
+        start = today - timedelta(weeks=started, days=today.weekday())
         plan = TreatmentPlan(
             patient_id=patients[patient_index].patient_id,
             therapist_id=therapists[therapist_index].therapist_id,
@@ -196,6 +218,9 @@ def seed(reset: bool = False) -> None:
         db.session.add(plan)
         db.session.flush()
         generate_appointments(plan)
+        # Spread the plans over the day instead of booking every plan at opening time.
+        for appointment in plan.appointments:
+            appointment.app_time = time(hour, 0)
         plans.append(plan)
     db.session.flush()
 
@@ -205,7 +230,7 @@ def seed(reset: bool = False) -> None:
             Appointment(
                 patient_id=patient.patient_id,
                 therapist_id=therapists[i % len(therapists)].therapist_id,
-                app_date=today + timedelta(days=i % 4),
+                app_date=working_day(today + timedelta(days=i % 4)),
                 app_time=time(15 + i % 3, 0),
                 app_status="scheduled",
                 notes="Initial evaluation",
@@ -215,7 +240,7 @@ def seed(reset: bool = False) -> None:
             Appointment(
                 patient_id=patient.patient_id,
                 therapist_id=therapists[(i + 1) % len(therapists)].therapist_id,
-                app_date=today - timedelta(days=20 + 9 * i),
+                app_date=working_day(today - timedelta(days=20 + 9 * i), step=-1),
                 app_time=time(16, 0),
                 app_status="completed",
                 notes="Follow-up",
@@ -226,8 +251,16 @@ def seed(reset: bool = False) -> None:
     appointments = db.session.scalars(db.select(Appointment).order_by(Appointment.app_date, Appointment.app_time)).all()
     plan_by_id = {plan.plan_id: plan for plan in plans}
     sessions_per_plan: dict[int, int] = {}
+    booked_rooms: set[tuple] = set()
     for i, appointment in enumerate(appointments):
-        appointment.room_id = rooms[i % len(rooms)].room_id
+        # Rotate the rooms without booking the same room twice at the same time.
+        for offset in range(len(rooms)):
+            room = rooms[(i + offset) % len(rooms)]
+            slot = (appointment.app_date, appointment.app_time, room.room_id)
+            if slot not in booked_rooms:
+                booked_rooms.add(slot)
+                appointment.room_id = room.room_id
+                break
         plan = plan_by_id.get(appointment.plan_id)
         if plan is not None and plan.plan_status == "Paused" and appointment.app_date >= today - timedelta(weeks=2):
             appointment.app_status = "cancelled"
@@ -246,11 +279,13 @@ def seed(reset: bool = False) -> None:
         session = TherapySession(
             appointment_id=appointment.appointment_id,
             session_date=appointment.app_date,
-            techniques="Manual therapy and guided exercises",
+            techniques=TECHNIQUES[number % len(TECHNIQUES)],
             pain_before=min(10, pain_after + 2),
             pain_level=pain_after,
             duration_min=45,
-            progress_notes="Range of motion improving" if number > 1 else "Initial assessment",
+            progress_notes=OBSERVATIONS[number % len(OBSERVATIONS)]
+            if number > 1
+            else "Initial assessment and baseline measurements.",
             measurements=[SessionMeasurement(position=0, movement=movement, degrees=min(130, 85 + 4 * number))]
             if movement
             else [],
