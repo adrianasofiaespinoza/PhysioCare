@@ -23,6 +23,8 @@ from app.models import (
     ExerciseTemplate,
     Patient,
     Physiotherapist,
+    PlanMilestone,
+    PlanTask,
     Room,
     SessionExercise,
     SessionMeasurement,
@@ -65,6 +67,72 @@ PLANS = [
     (1, 0, "Ankle sprain", "2 times/week", "Return to sport", "Completed", 14, 6, 12),
     (3, 3, "Lower back pain", "weekly", "Recovery", "Completed", 18, 8, 13),
 ]
+
+# Goal, body area, milestones (title, first week, last week) and home tasks (text, done) of each plan.
+# The milestone named like the plan's phase is the current one.
+PLAN_DETAILS = {
+    "ACL knee rehabilitation": (
+        "Run 5 km without knee pain",
+        "knee",
+        [
+            ("Post-op control", 1, 1),
+            ("Initial mobility", 2, 3),
+            ("Strengthening", 4, 5),
+            ("Return to running", 6, 7),
+            ("Discharge and prevention", 8, 8),
+        ],
+        [
+            ("Home exercises 3-4 days a week", True),
+            ("Ice for 15 minutes after each session", True),
+            ("Write down the daily pain level", False),
+            ("Walk 20-30 minutes, 3 times a week", False),
+        ],
+    ),
+    "Post-surgery hip mobility": (
+        "Walk without a cane",
+        "hip",
+        [("Pain control", 1, 1), ("Mobility", 2, 3), ("Strength and balance", 4, 5), ("Independent walking", 6, 6)],
+        [
+            ("Hip mobility routine every morning", True),
+            ("Use a raised seat at home", True),
+            ("Short walks with the cane twice a day", False),
+        ],
+    ),
+    "Stroke motor recovery": (
+        "Climb stairs independently",
+        None,
+        [
+            ("Initial assessment", 1, 1),
+            ("Motor control", 2, 4),
+            ("Recovery", 5, 7),
+            ("Gait training", 8, 9),
+            ("Home program", 10, 10),
+        ],
+        [("Hand dexterity exercises daily", True), ("Supervised standing practice", False)],
+    ),
+    "Chronic neck pain": (
+        "Work at the computer without neck pain",
+        "neck",
+        [("Pain relief", 1, 2), ("Mobility", 3, 6), ("Posture and strength", 7, 8)],
+        [
+            ("Neck stretches every 2 hours at work", True),
+            ("Adjust the screen to eye level", True),
+            ("Heat for 10 minutes in the evening", False),
+        ],
+    ),
+    "Ankle sprain": (
+        "Play football again",
+        "ankle",
+        [("Pain and swelling control", 1, 2), ("Mobility and balance", 3, 4), ("Return to sport", 5, 6)],
+        [("Balance board 10 minutes a day", True), ("Calf raises, 3 sets of 15", True)],
+    ),
+    "Lower back pain": (
+        "Work a full day without back pain",
+        "lower_back",
+        [("Pain relief", 1, 2), ("Core stability", 3, 5), ("Recovery", 6, 8)],
+        [("Core routine 4 days a week", True), ("Lift objects bending the knees", True)],
+    ),
+}
 
 ROOMS = ["Room 1", "Room 2", "Gym"]
 
@@ -218,6 +286,16 @@ def seed(reset: bool = False) -> None:
             plan_status=status,
             phase=phase,
         )
+        goal, body_area, milestones, tasks = PLAN_DETAILS[diagnosis]
+        plan.goal, plan.body_area = goal, body_area
+        plan.milestones = [
+            PlanMilestone(position=i, title=title, start_week=first, end_week=last)
+            for i, (title, first, last) in enumerate(milestones)
+        ]
+        # Completed plans have every task done.
+        plan.tasks = [
+            PlanTask(position=i, text=text, done=done or status == "Completed") for i, (text, done) in enumerate(tasks)
+        ]
         db.session.add(plan)
         db.session.flush()
         generate_appointments(plan)
