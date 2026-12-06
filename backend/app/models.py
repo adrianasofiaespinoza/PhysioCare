@@ -52,8 +52,39 @@ class TreatmentPlan(db.Model):
     frequency = db.Column(db.String(30), nullable=False)
     plan_status = db.Column(db.String(20), nullable=False)
     phase = db.Column(db.String(40), nullable=True)
+    goal = db.Column(db.String(120), nullable=True)
+    body_area = db.Column(db.String(20), nullable=True)  # one of schemas.BODY_AREAS, drawn on the body map
 
     appointments = db.relationship("Appointment", backref="treatment_plan", lazy=True)
+    milestones = db.relationship(
+        "PlanMilestone", cascade="all, delete-orphan", order_by="PlanMilestone.position", lazy=True
+    )
+    tasks = db.relationship("PlanTask", cascade="all, delete-orphan", order_by="PlanTask.position", lazy=True)
+
+
+class PlanMilestone(db.Model):
+    """A stage of a treatment plan, from one week of the plan to another (weeks start at 1)."""
+
+    __tablename__ = "plan_milestones"
+
+    milestone_id = db.Column(db.Integer, primary_key=True)
+    plan_id = db.Column(db.Integer, db.ForeignKey("treatment_plans.plan_id"), nullable=False)
+    position = db.Column(db.Integer, nullable=False, default=0)
+    title = db.Column(db.String(60), nullable=False)
+    start_week = db.Column(db.SmallInteger, nullable=False)
+    end_week = db.Column(db.SmallInteger, nullable=False)
+
+
+class PlanTask(db.Model):
+    """A home task of a treatment plan that can be checked off."""
+
+    __tablename__ = "plan_tasks"
+
+    task_id = db.Column(db.Integer, primary_key=True)
+    plan_id = db.Column(db.Integer, db.ForeignKey("treatment_plans.plan_id"), nullable=False)
+    position = db.Column(db.Integer, nullable=False, default=0)
+    text = db.Column(db.String(120), nullable=False)
+    done = db.Column(db.Boolean, nullable=False, default=False)
 
 
 class Appointment(db.Model):

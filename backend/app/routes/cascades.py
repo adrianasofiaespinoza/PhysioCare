@@ -4,6 +4,8 @@ from ..extensions import db
 from ..models import (
     Appointment,
     Billing,
+    PlanMilestone,
+    PlanTask,
     SessionExercise,
     SessionMeasurement,
     TherapySession,
@@ -27,6 +29,9 @@ def delete_appointments_and_plans(**owner) -> None:
     ids = list(db.session.scalars(db.select(Appointment.appointment_id).filter_by(**owner)))
     delete_appointment_children(ids)
     db.session.execute(db.delete(Appointment).filter_by(**owner))
+    plan_ids = db.select(TreatmentPlan.plan_id).filter_by(**owner)
+    for child in (PlanMilestone, PlanTask):
+        db.session.execute(db.delete(child).where(child.plan_id.in_(plan_ids)))
     db.session.execute(db.delete(TreatmentPlan).filter_by(**owner))
 
 

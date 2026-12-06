@@ -10,6 +10,8 @@ from .models import (
     ExerciseTemplate,
     Patient,
     Physiotherapist,
+    PlanMilestone,
+    PlanTask,
     Room,
     SessionExercise,
     SessionMeasurement,
@@ -20,6 +22,7 @@ from .models import (
 )
 
 PRIORITIES = ("high", "medium", "low")
+BODY_AREAS = ("neck", "shoulder", "upper_back", "lower_back", "elbow", "wrist", "hip", "knee", "ankle")
 PLAN_STATUSES = ("Active", "Paused", "Completed", "Cancelled")
 COUNTED_STATUSES = ("completed",)
 
@@ -55,6 +58,32 @@ class PatientSchema(SQLAlchemyAutoSchema):
     registered_on = fields.Date()
 
 
+class PlanMilestoneSchema(SQLAlchemyAutoSchema):
+    class Meta:
+        model = PlanMilestone
+        exclude = ("position",)
+
+    milestone_id = fields.Integer(dump_only=True)
+    title = fields.String(required=True, validate=validate.Length(min=1, max=60))
+    start_week = fields.Integer(required=True, validate=validate.Range(min=1, max=104))
+    end_week = fields.Integer(required=True, validate=validate.Range(min=1, max=104))
+
+    @validates_schema
+    def weeks_in_order(self, data, **_kwargs):
+        if data.get("end_week", 0) < data.get("start_week", 0):
+            raise ValidationError("end_week must be on or after start_week", "end_week")
+
+
+class PlanTaskSchema(SQLAlchemyAutoSchema):
+    class Meta:
+        model = PlanTask
+        exclude = ("position",)
+
+    task_id = fields.Integer(dump_only=True)
+    text = fields.String(required=True, validate=validate.Length(min=1, max=120))
+    done = fields.Boolean(load_default=False)
+
+
 class TreatmentPlanSchema(SQLAlchemyAutoSchema):
     class Meta:
         model = TreatmentPlan
@@ -68,6 +97,10 @@ class TreatmentPlanSchema(SQLAlchemyAutoSchema):
     frequency = fields.String(required=True)
     plan_status = fields.String(required=True, validate=validate.OneOf(PLAN_STATUSES))
     phase = fields.String(load_default=None, allow_none=True, validate=validate.Length(max=40))
+    goal = fields.String(load_default=None, allow_none=True, validate=validate.Length(max=120))
+    body_area = fields.String(load_default=None, allow_none=True, validate=validate.OneOf(BODY_AREAS))
+    milestones = fields.List(fields.Nested(PlanMilestoneSchema), load_default=list)
+    tasks = fields.List(fields.Nested(PlanTaskSchema), load_default=list)
     completed_sessions = fields.Method("get_completed_sessions", dump_only=True)
     total_sessions = fields.Method("get_total_sessions", dump_only=True)
     next_appointment = fields.Method("get_next_appointment", dump_only=True)
