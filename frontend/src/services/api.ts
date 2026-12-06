@@ -37,10 +37,40 @@ export interface TreatmentPlan {
   frequency: string;
   plan_status: PlanStatus;
   phase: string | null;
+  goal: string | null;
+  body_area: BodyArea | null;
+  milestones: PlanMilestone[];
+  tasks: PlanTask[];
   completed_sessions: number;
   total_sessions: number;
   next_appointment: { date: string; time: string } | null;
 }
+
+export interface PlanMilestone {
+  milestone_id?: number;
+  title: string;
+  start_week: number;
+  end_week: number;
+}
+
+export interface PlanTask {
+  task_id?: number;
+  text: string;
+  done: boolean;
+}
+
+export const BODY_AREAS = {
+  neck: "Neck",
+  shoulder: "Shoulder",
+  upper_back: "Upper back",
+  lower_back: "Lower back",
+  elbow: "Elbow",
+  wrist: "Wrist",
+  hip: "Hip",
+  knee: "Knee",
+  ankle: "Ankle",
+} as const;
+export type BodyArea = keyof typeof BODY_AREAS;
 
 export type PlanStatus = "Active" | "Paused" | "Completed" | "Cancelled";
 export const PLAN_STATUSES: PlanStatus[] = ["Active", "Paused", "Completed", "Cancelled"];

@@ -2,6 +2,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   APPOINTMENT_STATUSES,
+  BODY_AREAS,
   PAYMENT_METHODS,
   PAYMENT_STATUSES,
   PLAN_STATUSES,
@@ -11,6 +12,8 @@ import {
   type Billing,
   type ExerciseTemplate,
   type Patient,
+  type PlanMilestone,
+  type PlanTask,
   type Priority,
   type ScheduleSummary,
   type SessionExercise,
@@ -404,16 +407,38 @@ export function PlanForm({ open, onClose, record, defaults, onScheduled }: Dialo
       end_date: record?.end_date ?? "",
       frequency: record?.frequency ?? "2 times/week",
       plan_status: record?.plan_status ?? "Active",
+      goal: record?.goal ?? "",
+      body_area: record?.body_area ?? "",
     },
     open,
   );
+  const [milestones, setMilestones] = useState<PlanMilestone[]>([]);
+  const [tasks, setTasks] = useState<PlanTask[]>([]);
+  useEffect(() => {
+    if (open) {
+      setMilestones(record?.milestones ?? []);
+      setTasks(record?.tasks ?? []);
+    }
+  }, [open, record]);
   const { values, set } = form;
+  const editMilestone = (i: number, change: Partial<PlanMilestone>) => setMilestones((list) => list.map((m, j) => (j === i ? { ...m, ...change } : m)));
 
   const save = () =>
     form.submit(async () => {
       missing(values, ["patient_id", "therapist_id", "diagnosis", "start_date", "end_date", "frequency", "plan_status"]);
       if (values.end_date < values.start_date) throw new Error("The end date must be on or after the start date.");
-      const payload = { ...values, patient_id: Number(values.patient_id), therapist_id: Number(values.therapist_id), phase: values.phase || null };
+      const cleanMilestones = milestones.filter((m) => m.title.trim()).map(({ title, start_week, end_week }) => ({ title: title.trim(), start_week, end_week }));
+      if (cleanMilestones.some((m) => m.end_week < m.start_week)) throw new Error("Each milestone must end on or after the week it starts.");
+      const payload = {
+        ...values,
+        patient_id: Number(values.patient_id),
+        therapist_id: Number(values.therapist_id),
+        phase: values.phase || null,
+        goal: values.goal.trim() || null,
+        body_area: values.body_area || null,
+        milestones: cleanMilestones,
+        tasks: tasks.filter((t) => t.text.trim()).map(({ text, done }) => ({ text: text.trim(), done })),
+      };
       if (record) {
         await api.put(`/treatment_plans/${record.plan_id}`, payload);
       } else {
@@ -478,10 +503,61 @@ export function PlanForm({ open, onClose, record, defaults, onScheduled }: Dialo
             ))}
           </Select>
         </Field>
-        <Field label="Phase">
+        <Field label="Phase" hint="Name it like a milestone to mark that milestone as the current one.">
           <Input value={values.phase} onChange={set("phase")} maxLength={40} placeholder="Mobility, Strengthening..." />
         </Field>
       </Grid>
+      <Grid>
+        <Field label="Treatment goal">
+          <Input value={values.goal} onChange={set("goal")} maxLength={120} placeholder="Run 5 km without pain" />
+        </Field>
+        <Field label="Body area">
+          <Select value={values.body_area} onChange={set("body_area")}>
+            <option value="">Not specified</option>
+            {Object.entries(BODY_AREAS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      </Grid>
+      <ListEditor
+        title="Milestones"
+        addLabel="Add milestone"
+        onAdd={() => setMilestones((list) => {
+          const next = (list.at(-1)?.end_week ?? 0) + 1;
+          return [...list, { title: "", start_week: next, end_week: next }];
+        })}
+        empty="No milestones."
+      >
+        {milestones.map((m, i) => (
+          <div key={i} className="flex items-center gap-2">
+            <Input placeholder="Milestone, e.g. Strengthening" value={m.title} maxLength={60} onChange={(e) => editMilestone(i, { title: e.target.value })} />
+            <span className="text-sm whitespace-nowrap text-ink-soft">Weeks</span>
+            <Input type="number" min={1} max={104} className="w-20" aria-label="First week" value={m.start_week} onChange={(e) => editMilestone(i, { start_week: Number(e.target.value) })} />
+            <span className="text-sm text-ink-soft">–</span>
+            <Input type="number" min={1} max={104} className="w-20" aria-label="Last week" value={m.end_week} onChange={(e) => editMilestone(i, { end_week: Number(e.target.value) })} />
+            <IconButton icon={Trash2} label="Remove" onClick={() => setMilestones((list) => list.filter((_, j) => j !== i))} />
+          </div>
+        ))}
+      </ListEditor>
+      <ListEditor title="Home tasks" addLabel="Add task" onAdd={() => setTasks((list) => [...list, { text: "", done: false }])} empty="No home tasks.">
+        {tasks.map((task, i) => (
+          <div key={i} className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              aria-label="Done"
+              title="Done"
+              checked={task.done}
+              className="size-4 accent-[#146f66]"
+              onChange={(e) => setTasks((list) => list.map((x, j) => (j === i ? { ...x, done: e.target.checked } : x)))}
+            />
+            <Input placeholder="Task, e.g. Ice for 15 minutes after each session" value={task.text} maxLength={120} onChange={(e) => setTasks((list) => list.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))} />
+            <IconButton icon={Trash2} label="Remove" onClick={() => setTasks((list) => list.filter((_, j) => j !== i))} />
+          </div>
+        ))}
+      </ListEditor>
       <Field label="Status" required>
         <Select value={values.plan_status} onChange={set("plan_status")}>
           {PLAN_STATUSES.map((s) => (
