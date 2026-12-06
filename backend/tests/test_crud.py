@@ -115,3 +115,15 @@ def test_billing_has_invoice_number_concept_and_due_date(client, people):
     assert billing["invoice_number"] == "INV-000001"
     assert billing["due_date"] == "2026-06-05"
     assert billing["concept"] == "Knee rehabilitation session"
+
+
+def test_physiotherapist_gender_is_optional_and_validated(client):
+    created = client.post("/physiotherapist", json={**THERAPIST, "gender": "F"}).get_json()
+    assert created["gender"] == "F"
+    assert client.post("/physiotherapist", json=THERAPIST).get_json()["gender"] is None
+    assert client.post("/physiotherapist", json={**THERAPIST, "gender": "X"}).status_code == 400
+    # A partial update without gender keeps it.
+    therapist_id = created["therapist_id"]
+    client.put(f"/physiotherapist/{therapist_id}", json={"active": False})
+    therapists = client.get("/physiotherapists").get_json()["physiotherapists"]
+    assert next(t for t in therapists if t["therapist_id"] == therapist_id)["gender"] == "F"

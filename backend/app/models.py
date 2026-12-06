@@ -17,6 +17,7 @@ class Physiotherapist(db.Model):
     hire_date = db.Column(db.Date, nullable=False)
     license_no = db.Column(db.String(20), nullable=False)
     active = db.Column(db.Boolean, nullable=False)
+    gender = db.Column(db.String(1), nullable=True)  # F, M or O; optional, used for the avatar
 
     appointments = db.relationship("Appointment", backref="physiotherapist", lazy=True)
     treatment_plans = db.relationship("TreatmentPlan", backref="physiotherapist", lazy=True)

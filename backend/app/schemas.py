@@ -37,6 +37,7 @@ class PhysiotherapistSchema(SQLAlchemyAutoSchema):
     hire_date = fields.Date(required=True)
     license_no = fields.String(required=True)
     active = fields.Boolean(required=True)
+    gender = fields.String(allow_none=True, validate=validate.OneOf(("F", "M", "O")))
 
 
 class PatientSchema(SQLAlchemyAutoSchema):

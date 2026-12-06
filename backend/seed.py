@@ -34,10 +34,10 @@ from app.models import (
 from app.scheduling import generate_appointments
 
 THERAPISTS = [
-    ("Laura", "Medina", "Sports", "LIC-1001"),
-    ("Diego", "Paredes", "Neurological", "LIC-1002"),
-    ("Sofía", "Andrade", "Geriatric", "LIC-1003"),
-    ("Mateo", "Ruiz", "Orthopedic", "LIC-1004"),
+    ("Laura", "Medina", "Sports", "LIC-1001", "F"),
+    ("Diego", "Paredes", "Neurological", "LIC-1002", "M"),
+    ("Sofía", "Andrade", "Geriatric", "LIC-1003", "F"),
+    ("Mateo", "Ruiz", "Orthopedic", "LIC-1004", "M"),
 ]
 
 # first name, last name, birth date, gender, address, months since registration
@@ -162,8 +162,9 @@ def seed(reset: bool = False) -> None:
             hire_date=today - timedelta(days=400 * (i + 1)),
             license_no=license_no,
             active=True,
+            gender=gender,
         )
-        for i, (first, last, specialization, license_no) in enumerate(THERAPISTS)
+        for i, (first, last, specialization, license_no, gender) in enumerate(THERAPISTS)
     ]
     patients = [
         Patient(
