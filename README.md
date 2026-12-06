@@ -16,15 +16,16 @@ I built this project on my own: database design, REST API and web interface.
 
 ## Features
 
-- **Home**: today's (or upcoming) appointments with quick actions, a week calendar and a shortcut to create a treatment plan.
+- **Home**: summary cards (active patients, appointments booked today, active plans, sessions this month), today's (or upcoming) appointments with quick actions, a week calendar and a shortcut to create a treatment plan.
 - **Patients**: search, filters and sorting; a patient profile with their appointments, treatment plans, sessions and invoices.
 - **Agenda**: day, week and month views filtered by physiotherapist and room, color-coded by therapist. Clicking a free slot creates an appointment, and the API rejects double-booking a room. Includes upcoming reminders and a waitlist with priorities.
 - **Treatment plans** with **automatic appointment scheduling** (see below), phases, progress (completed vs. total sessions), next session, and statuses In progress, Paused, Completed and Cancelled. Reusable exercise templates.
 - **Therapy sessions**: pain before and after (0–10), duration, range-of-motion measurements compared with the first one recorded, exercises (also loaded from a template) and observations.
 - **Billing**: invoices with number, concept, due date, method (including insurance) and status (Paid, Pending, In process), a revenue trend and outstanding payments grouped by age.
-- **Reports**: patients, appointments, attendance, discharge rate and revenue for a date range, compared with the previous period of the same length, with charts and CSV export. Summary cards only appear here.
+- **Reports**: patients, appointments, attendance, discharge rate and revenue for a date range, compared with the previous period of the same length, with charts and CSV export.
 - **Staff**: physiotherapists with their specialization, upcoming appointments and active plans; they can be marked inactive to keep their history.
-- **Settings**: clinic profile, opening hours and working days (used by the scheduler) and treatment rooms.
+- **Settings**: clinic profile, the profile shown in the top bar (name, role and avatar; there are no user accounts), opening hours and working days (used by the scheduler) and treatment rooms.
+- **Avatars**: patients, physiotherapists and the user get an illustrated avatar generated in the browser from their name.
 
 | Agenda | Treatment plans |
 |---|---|
@@ -65,7 +66,7 @@ If the frequency is not recognized, the plan is saved without appointments (`"st
 
 | Layer | Technologies |
 |---|---|
-| Frontend | React 18, TypeScript, Vite, Tailwind CSS, Radix UI, Recharts, lucide-react |
+| Frontend | React 18, TypeScript, Vite, Tailwind CSS, Radix UI, Recharts, lucide-react, DiceBear |
 | Backend | Python, Flask, Flask-SQLAlchemy, Marshmallow |
 | Database | SQLite by default, MySQL supported (`DATABASE_URL`) |
 | Quality | pytest, Ruff, ESLint, TypeScript strict mode, GitHub Actions |
@@ -160,9 +161,13 @@ frontend/
   src/app/pages/      one screen per section (home, patients, agenda, ...)
   src/app/components/ shared UI, forms, layout and status badges
   src/app/data.tsx    shared data loading
-  src/app/lib/        date, money and name formatting
+  src/app/lib/        formatting helpers and avatar generation
   src/services/api.ts API client and types
 Dockerfile            builds the frontend and serves it with the API
 render.yaml           Render deployment
 docs/                 screenshots and ER diagram
 ```
+
+## Credits
+
+Avatars: [Notionists](https://heyzoish.gumroad.com/l/notionists) by Zoish (CC0 1.0), rendered with [DiceBear](https://www.dicebear.com/).
