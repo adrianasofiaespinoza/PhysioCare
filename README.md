@@ -6,7 +6,7 @@ A full-stack web application to manage a physiotherapy clinic: patients, physiot
 
 **Live demo:** https://physiocare-hk8u.onrender.com — runs on Render's free plan, so the first load after a period of inactivity can take up to a minute. The demo resets to fictitious data on every restart.
 
-![PhysioCare dashboard](docs/dashboard.png)
+![PhysioCare home screen](docs/home.png)
 
 ## Why
 
@@ -16,17 +16,25 @@ I built this project on my own: database design, REST API and web interface.
 
 ## Features
 
-- **Dashboard** with totals, revenue chart, appointments per therapist and recent appointments.
-- **Patients**: create, edit and delete patients; a patient profile shows their appointments, treatment plans, medical history and payments.
-- **Staff**: manage physiotherapists and their specialization.
-- **Treatment plans** with **automatic appointment scheduling** (see below).
-- **Appointments**: daily schedule view, appointments linked to a plan or independent, status tracking.
-- **Therapy sessions**: techniques used, pain level and progress notes for each appointment.
-- **Billing**: payments per appointment with amount, method and status.
+- **Home**: today's (or upcoming) appointments with quick actions, a week calendar and a shortcut to create a treatment plan.
+- **Patients**: search, filters and sorting; a patient profile with their appointments, treatment plans, sessions and invoices.
+- **Agenda**: day, week and month views filtered by physiotherapist and room, color-coded by therapist. Clicking a free slot creates an appointment, and the API rejects double-booking a room. Includes upcoming reminders and a waitlist with priorities.
+- **Treatment plans** with **automatic appointment scheduling** (see below), phases, progress (completed vs. total sessions), next session, and statuses In progress, Paused, Completed and Cancelled. Reusable exercise templates.
+- **Therapy sessions**: pain before and after (0–10), duration, range-of-motion measurements compared with the first one recorded, exercises (also loaded from a template) and observations.
+- **Billing**: invoices with number, concept, due date, method (including insurance) and status (Paid, Pending, In process), a revenue trend and outstanding payments grouped by age.
+- **Reports**: patients, appointments, attendance, discharge rate and revenue for a date range, compared with the previous period of the same length, with charts and CSV export. Summary cards only appear here.
+- **Staff**: physiotherapists with their specialization, upcoming appointments and active plans; they can be marked inactive to keep their history.
+- **Settings**: clinic profile, opening hours and working days (used by the scheduler) and treatment rooms.
 
-| Treatment plans | Daily schedule |
+| Agenda | Treatment plans |
 |---|---|
-| ![Treatment plans](docs/treatment-plans.png) | ![Appointments generated from a plan](docs/appointments.png) |
+| ![Weekly agenda](docs/agenda.png) | ![Treatment plans](docs/treatments.png) |
+
+| Therapy session | Reports |
+|---|---|
+| ![Therapy session detail](docs/sessions.png) | ![Reports](docs/reports.png) |
+
+More screens: [patients](docs/patients.png), [billing](docs/billing.png), [settings](docs/settings.png).
 
 ### Automatic appointment scheduling
 
@@ -39,7 +47,7 @@ When a treatment plan is created, the API reads its frequency and books its appo
 | `biweekly`, `every 2 weeks`, `quincenal` | every 14 days from the start date |
 | `daily`, `diario` | Monday to Friday |
 
-Each appointment gets the therapist's first free hour between 09:00 and 17:00, and the response summarizes the result:
+Each appointment gets the therapist's first free hour within the clinic's opening hours, set in **Settings** (09:00–18:00, Monday to Friday by default). Dates that fall on a closed day, or without a free hour, are counted as failed. The response summarizes the result:
 
 ```json
 "appointments_generated": {
@@ -57,7 +65,7 @@ If the frequency is not recognized, the plan is saved without appointments (`"st
 
 | Layer | Technologies |
 |---|---|
-| Frontend | React 18, TypeScript, Vite, Tailwind CSS, Radix UI, Recharts |
+| Frontend | React 18, TypeScript, Vite, Tailwind CSS, Radix UI, Recharts, lucide-react |
 | Backend | Python, Flask, Flask-SQLAlchemy, Marshmallow |
 | Database | SQLite by default, MySQL supported (`DATABASE_URL`) |
 | Quality | pytest, Ruff, ESLint, TypeScript strict mode, GitHub Actions |
@@ -69,7 +77,7 @@ If the frequency is not recognized, the plan is saved without appointments (`"st
 
 *Entity-relationship diagram from the original database design (the current code uses integer ids).*
 
-A patient and a physiotherapist share treatment plans and appointments; an appointment can belong to a plan, has at most one therapy session and can have billing records.
+A patient and a physiotherapist share treatment plans and appointments; an appointment can belong to a plan and to a room, has at most one therapy session (with its measurements and exercises) and can have billing records. Newer tables (rooms, waitlist, exercise templates, clinic settings) are not in the original diagram.
 
 ## API
 
@@ -82,9 +90,13 @@ A patient and a physiotherapist share treatment plans and appointments; an appoi
 | Therapy sessions | `GET /therapy_sessions`, `POST /therapy_session`, `PUT /therapy_session/<id>`, `DELETE /therapy_session/<id>` |
 | Billing | `GET /billings`, `POST /billing`, `PUT /billing/<id>`, `DELETE /billing/<id>` |
 | Per patient | `GET /appointments/patient/<id>`, `GET /treatment_plans/patient/<id>`, `GET /medical_history/patient/<id>`, `GET /billings/patient/<id>` |
-| Reports | `GET /reports/appointments_by_therapist`, `GET /reports/appointments` |
+| Rooms | `GET /rooms`, `POST /room`, `PUT /room/<id>`, `DELETE /room/<id>` |
+| Waitlist | `GET /waitlist`, `POST /waitlist`, `PUT /waitlist/<id>`, `DELETE /waitlist/<id>` |
+| Exercise templates | `GET /exercise_templates`, `POST /exercise_template`, `PUT /exercise_template/<id>`, `DELETE /exercise_template/<id>` |
+| Clinic settings | `GET /settings`, `PUT /settings` |
+| Reports | `GET /reports/summary?start=YYYY-MM-DD&end=YYYY-MM-DD`, `GET /reports/appointments_by_therapist`, `GET /reports/appointments` |
 
-`PUT` requests are partial: only the fields sent are updated. Deleting a patient or a physiotherapist also deletes their appointments, plans, sessions and billing records.
+`PUT` requests are partial: only the fields sent are updated (sending a session's `measurements` or `exercises` list replaces it). Deleting a patient or a physiotherapist also deletes their appointments, plans, sessions and billing records.
 
 ## Run it locally
 
@@ -101,7 +113,7 @@ python seed.py                     # optional: fictitious demo data
 python run.py
 ```
 
-By default the data is stored in a local SQLite file. To use MySQL, set `DATABASE_URL` (see `backend/.env.example`), for example `mysql+pymysql://user:password@localhost:3306/PhysioCare`.
+By default the data is stored in a local SQLite file. There are no migrations: after pulling changes to the models, recreate the database with `python seed.py --reset`. To use MySQL, set `DATABASE_URL` (see `backend/.env.example`), for example `mysql+pymysql://user:password@localhost:3306/PhysioCare`.
 
 **Frontend** (http://localhost:5173), in another terminal:
 
@@ -129,7 +141,7 @@ cd backend && pytest && ruff check . && ruff format --check .
 cd frontend && npm run lint && npm run typecheck && npm run build
 ```
 
-The backend tests cover the CRUD endpoints, validation, cascading deletes, the reports and the appointment scheduling rules. CI runs all of these checks and builds the Docker image on every push and pull request.
+The backend tests cover the CRUD endpoints, validation, cascading deletes, room conflicts, the waitlist, exercise templates, sessions with measurements, clinic settings, the reports and the appointment scheduling rules. CI runs all of these checks and builds the Docker image on every push and pull request.
 
 ## Project structure
 
@@ -140,12 +152,16 @@ backend/
     models.py         SQLAlchemy models
     schemas.py        Marshmallow validation and serialization
     scheduling.py     automatic appointment generation
+    clinic.py         clinic settings (opening hours)
     routes/           one blueprint per resource
   seed.py             fictitious demo data
   tests/              pytest suite
 frontend/
-  src/app/            React views (dashboard, patients, appointments, ...)
-  src/services/api.ts API base URL
+  src/app/pages/      one screen per section (home, patients, agenda, ...)
+  src/app/components/ shared UI, forms, layout and status badges
+  src/app/data.tsx    shared data loading
+  src/app/lib/        date, money and name formatting
+  src/services/api.ts API client and types
 Dockerfile            builds the frontend and serves it with the API
 render.yaml           Render deployment
 docs/                 screenshots and ER diagram
