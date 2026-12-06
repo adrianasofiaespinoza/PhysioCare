@@ -15,35 +15,101 @@ from datetime import date, time, timedelta
 from decimal import Decimal
 
 from app import create_app
+from app.clinic import get_settings
 from app.extensions import db
-from app.models import Appointment, Billing, Patient, Physiotherapist, TherapySession, TreatmentPlan
+from app.models import (
+    Appointment,
+    Billing,
+    ExerciseTemplate,
+    Patient,
+    Physiotherapist,
+    Room,
+    SessionExercise,
+    SessionMeasurement,
+    TemplateExercise,
+    TherapySession,
+    TreatmentPlan,
+    WaitlistEntry,
+)
 from app.scheduling import generate_appointments
 
 THERAPISTS = [
     ("Laura", "Medina", "Sports", "LIC-1001"),
     ("Diego", "Paredes", "Neurological", "LIC-1002"),
     ("Sofía", "Andrade", "Geriatric", "LIC-1003"),
+    ("Mateo", "Ruiz", "Orthopedic", "LIC-1004"),
 ]
 
+# first name, last name, birth date, gender, address, months since registration
 PATIENTS = [
-    ("Carlos", "Vega", date(1985, 3, 12), "M", "Av. Amazonas"),
-    ("María", "Torres", date(1992, 7, 25), "F", "Calle Sucre"),
-    ("Jorge", "Ramírez", date(1958, 11, 3), "M", "Av. Colón"),
-    ("Ana", "Salazar", date(2001, 1, 18), "F", "Calle Bolívar"),
-    ("Pedro", "Castillo", date(1974, 5, 30), "M", "Av. 6 de Diciembre"),
-    ("Lucía", "Herrera", date(1966, 9, 9), "F", "Calle Olmedo"),
+    ("Carlos", "Vega", date(1985, 3, 12), "M", "Av. Amazonas", 5),
+    ("María", "Torres", date(1992, 7, 25), "F", "Calle Sucre", 5),
+    ("Jorge", "Ramírez", date(1958, 11, 3), "M", "Av. Colón", 4),
+    ("Ana", "Salazar", date(2001, 1, 18), "F", "Calle Bolívar", 4),
+    ("Pedro", "Castillo", date(1974, 5, 30), "M", "Av. 6 de Diciembre", 3),
+    ("Lucía", "Herrera", date(1966, 9, 9), "F", "Calle Olmedo", 3),
+    ("Andrés", "Mora", date(1990, 2, 14), "M", "Av. Patria", 2),
+    ("Elena", "Cruz", date(1987, 6, 2), "F", "Calle García Moreno", 2),
+    ("Javier", "Ortiz", date(1979, 12, 21), "M", "Av. Shyris", 1),
+    ("Valeria", "Pinto", date(1998, 4, 8), "F", "Calle Venezuela", 1),
+    ("Daniel", "Rivas", date(1983, 8, 17), "M", "Av. América", 0),
+    ("Paula", "García", date(1995, 10, 29), "F", "Calle Guayaquil", 0),
 ]
 
+# patient, therapist, diagnosis, frequency, phase, status, weeks since start, weeks of treatment
 PLANS = [
-    (0, 0, "Knee ligament rehabilitation", "2 times/week"),
-    (2, 2, "Post-surgery hip mobility", "3 times/week"),
-    (4, 1, "Stroke motor recovery", "weekly"),
+    (0, 0, "ACL knee rehabilitation", "2 times/week", "Strengthening", "Active", 3, 8),
+    (2, 3, "Post-surgery hip mobility", "3 times/week", "Mobility", "Active", 2, 6),
+    (4, 1, "Stroke motor recovery", "weekly", "Recovery", "Active", 4, 10),
+    (5, 2, "Chronic neck pain", "2 times/week", "Mobility", "Paused", 6, 8),
+    (1, 0, "Ankle sprain", "2 times/week", "Return to sport", "Completed", 14, 6),
+    (3, 3, "Lower back pain", "weekly", "Recovery", "Completed", 18, 8),
 ]
+
+ROOMS = ["Room 1", "Room 2", "Gym"]
+
+TEMPLATES = [
+    (
+        "Knee strengthening",
+        "Progressive quadriceps and hip work after knee injuries.",
+        [("Knee flexion-extension", 3, "15 reps"), ("Quadriceps sets", 3, "12 reps"), ("Glute bridge", 3, "15 reps")],
+    ),
+    (
+        "Spine stability",
+        "Core control for low back pain.",
+        [("Bird dog", 3, "10 reps"), ("Dead bug", 3, "10 reps"), ("Side plank", 3, "30 s")],
+    ),
+    (
+        "Shoulder mobility",
+        "Range of motion after shoulder injuries.",
+        [("Pendulum", 3, "30 s"), ("Wall slides", 3, "12 reps"), ("External rotation", 3, "12 reps")],
+    ),
+]
+
+WAITLIST = [(10, "Knee injury", "high", 0), (11, "Low back pain", "medium", 1), (6, "Shoulder injury", "low", 3)]
+
+MOVEMENT_BY_DIAGNOSIS = {
+    "knee": "Knee flexion",
+    "hip": "Hip flexion",
+    "neck": "Cervical rotation",
+    "ankle": "Ankle dorsiflexion",
+}
 
 
 def demo_email(first: str, last: str) -> str:
     name = unicodedata.normalize("NFKD", f"{first}.{last}".lower()).encode("ascii", "ignore").decode()
     return f"{name}@example.com"
+
+
+def months_ago(today: date, months: int) -> date:
+    year, month = today.year, today.month - months
+    while month < 1:
+        year, month = year - 1, month + 12
+    return date(year, month, min(today.day, 28))
+
+
+def movement_for(diagnosis: str) -> str | None:
+    return next((m for key, m in MOVEMENT_BY_DIAGNOSIS.items() if key in diagnosis.lower()), None)
 
 
 def seed(reset: bool = False) -> None:
@@ -55,6 +121,14 @@ def seed(reset: bool = False) -> None:
         return
 
     today = date.today()
+    settings = get_settings()
+    settings.description = "Physiotherapy and rehabilitation clinic (demo data)."
+    settings.address = "Av. Example 123"
+    settings.city = "Quito"
+    settings.phone = "0990000000"
+    settings.email = "contact@example.com"
+
+    rooms = [Room(name=name, active=True) for name in ROOMS]
     therapists = [
         Physiotherapist(
             first_name=first,
@@ -74,65 +148,128 @@ def seed(reset: bool = False) -> None:
             last_name=last,
             birth_date=birth,
             gender=gender,
-            phone_number=f"098000000{i}",
+            phone_number=f"098000{i:04d}",
             email=demo_email(first, last),
             address=address,
+            registered_on=months_ago(today, months),
         )
-        for i, (first, last, birth, gender, address) in enumerate(PATIENTS)
+        for i, (first, last, birth, gender, address, months) in enumerate(PATIENTS)
     ]
-    db.session.add_all(therapists + patients)
+    db.session.add_all(rooms + therapists + patients)
     db.session.flush()
 
-    # Treatment plans that started three weeks ago and run for five more weeks.
-    for patient_index, therapist_index, diagnosis, frequency in PLANS:
+    for name, description, exercises in TEMPLATES:
+        db.session.add(
+            ExerciseTemplate(
+                name=name,
+                description=description,
+                exercises=[
+                    TemplateExercise(position=i, name=n, sets=sets, reps=reps)
+                    for i, (n, sets, reps) in enumerate(exercises)
+                ],
+            )
+        )
+
+    for patient_index, reason, priority, days in WAITLIST:
+        db.session.add(
+            WaitlistEntry(
+                patient_id=patients[patient_index].patient_id,
+                reason=reason,
+                priority=priority,
+                created_on=today - timedelta(days=days),
+            )
+        )
+
+    plans = []
+    for patient_index, therapist_index, diagnosis, frequency, phase, status, started, weeks in PLANS:
+        start = today - timedelta(weeks=started)
         plan = TreatmentPlan(
             patient_id=patients[patient_index].patient_id,
             therapist_id=therapists[therapist_index].therapist_id,
             diagnosis=diagnosis,
-            start_date=today - timedelta(weeks=3),
-            end_date=today + timedelta(weeks=5),
+            start_date=start,
+            end_date=start + timedelta(weeks=weeks),
             frequency=frequency,
-            plan_status="Active",
+            plan_status=status,
+            phase=phase,
         )
         db.session.add(plan)
         db.session.flush()
         generate_appointments(plan)
+        plans.append(plan)
+    db.session.flush()
 
-    # A few independent appointments (not part of a plan).
-    for i, patient in enumerate(patients[1::2]):
+    # Independent appointments: evaluations this week and follow-ups in past months.
+    for i, patient in enumerate(patients[6:]):
         db.session.add(
             Appointment(
                 patient_id=patient.patient_id,
                 therapist_id=therapists[i % len(therapists)].therapist_id,
-                plan_id=None,
-                app_date=today + timedelta(days=i + 1),
-                app_time=time(15, 0),
+                app_date=today + timedelta(days=i % 4),
+                app_time=time(15 + i % 3, 0),
                 app_status="scheduled",
                 notes="Initial evaluation",
             )
         )
-    db.session.flush()
-
-    # Past appointments are completed, documented and billed.
-    past = db.session.scalars(db.select(Appointment).where(Appointment.app_date < today)).all()
-    for i, appointment in enumerate(past):
-        appointment.app_status = "completed"
         db.session.add(
-            TherapySession(
-                appointment_id=appointment.appointment_id,
-                session_date=appointment.app_date,
-                techniques="Manual therapy and guided exercises",
-                pain_level=max(2, 7 - i // 2),
-                progress_notes="Range of motion improving",
+            Appointment(
+                patient_id=patient.patient_id,
+                therapist_id=therapists[(i + 1) % len(therapists)].therapist_id,
+                app_date=today - timedelta(days=20 + 9 * i),
+                app_time=time(16, 0),
+                app_status="completed",
+                notes="Follow-up",
             )
         )
+    db.session.flush()
+
+    appointments = db.session.scalars(db.select(Appointment).order_by(Appointment.app_date, Appointment.app_time)).all()
+    plan_by_id = {plan.plan_id: plan for plan in plans}
+    sessions_per_plan: dict[int, int] = {}
+    for i, appointment in enumerate(appointments):
+        appointment.room_id = rooms[i % len(rooms)].room_id
+        plan = plan_by_id.get(appointment.plan_id)
+        if plan is not None and plan.plan_status == "Paused" and appointment.app_date >= today - timedelta(weeks=2):
+            appointment.app_status = "cancelled"
+            continue
+        if appointment.app_date >= today:
+            continue
+        if i % 9 == 4:
+            appointment.app_status = "no-show"
+            continue
+
+        appointment.app_status = "completed"
+        number = sessions_per_plan.get(appointment.plan_id, 0) + 1
+        sessions_per_plan[appointment.plan_id] = number
+        pain_after = max(1, 7 - number // 2)
+        movement = movement_for(plan.diagnosis) if plan else None
+        session = TherapySession(
+            appointment_id=appointment.appointment_id,
+            session_date=appointment.app_date,
+            techniques="Manual therapy and guided exercises",
+            pain_before=min(10, pain_after + 2),
+            pain_level=pain_after,
+            duration_min=45,
+            progress_notes="Range of motion improving" if number > 1 else "Initial assessment",
+            measurements=[SessionMeasurement(position=0, movement=movement, degrees=min(130, 85 + 4 * number))]
+            if movement
+            else [],
+            exercises=[
+                SessionExercise(position=0, name="Quadriceps sets", sets=3, reps="12 reps", done=True),
+                SessionExercise(position=1, name="Single-leg balance", sets=3, reps="30 s", done=number % 3 != 0),
+            ],
+        )
+        db.session.add(session)
+        paid = appointment.app_date < today - timedelta(days=10) or i % 3 != 0
         db.session.add(
             Billing(
                 appointment_id=appointment.appointment_id,
                 amount=Decimal("35.00"),
                 payment_date=appointment.app_date,
-                method="Card" if i % 2 else "Cash",
-                payment_status="Paid",
+                due_date=appointment.app_date + timedelta(days=15),
+                concept=f"{plan.diagnosis} session" if plan else appointment.notes,
+                method=("Card", "Cash", "Transfer", "Insurance")[i % 4],
+                payment_status="Paid" if paid else ("In process" if i % 4 == 3 else "Pending"),
                 notes="Session payment",
             )
         )
