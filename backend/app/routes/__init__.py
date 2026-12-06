@@ -1,6 +1,7 @@
 from . import (
     appointments,
     billings,
+    exercise_templates,
     patients,
     physiotherapists,
     reports,
@@ -20,4 +21,5 @@ BLUEPRINTS = [
     reports.bp,
     rooms.bp,
     waitlist.bp,
+    exercise_templates.bp,
 ]

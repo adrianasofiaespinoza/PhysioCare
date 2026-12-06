@@ -6,15 +6,19 @@ from marshmallow_sqlalchemy import SQLAlchemyAutoSchema
 from .models import (
     Appointment,
     Billing,
+    ExerciseTemplate,
     Patient,
     Physiotherapist,
     Room,
+    TemplateExercise,
     TherapySession,
     TreatmentPlan,
     WaitlistEntry,
 )
 
 PRIORITIES = ("high", "medium", "low")
+PLAN_STATUSES = ("Active", "Paused", "Completed", "Cancelled")
+COUNTED_STATUSES = ("completed",)
 
 
 class PhysiotherapistSchema(SQLAlchemyAutoSchema):
@@ -57,7 +61,24 @@ class TreatmentPlanSchema(SQLAlchemyAutoSchema):
     start_date = fields.Date(required=True)
     end_date = fields.Date(required=True)
     frequency = fields.String(required=True)
-    plan_status = fields.String(required=True)
+    plan_status = fields.String(required=True, validate=validate.OneOf(PLAN_STATUSES))
+    phase = fields.String(load_default=None, allow_none=True, validate=validate.Length(max=40))
+    completed_sessions = fields.Method("get_completed_sessions", dump_only=True)
+    total_sessions = fields.Method("get_total_sessions", dump_only=True)
+    next_appointment = fields.Method("get_next_appointment", dump_only=True)
+
+    def get_completed_sessions(self, plan) -> int:
+        return sum(1 for a in plan.appointments if a.app_status.lower() in COUNTED_STATUSES)
+
+    def get_total_sessions(self, plan) -> int:
+        return sum(1 for a in plan.appointments if a.app_status.lower() != "cancelled")
+
+    def get_next_appointment(self, plan):
+        upcoming = sorted((a.app_date, a.app_time) for a in plan.appointments if a.app_status.lower() == "scheduled")
+        if not upcoming:
+            return None
+        day, at = upcoming[0]
+        return {"date": day.isoformat(), "time": at.isoformat()}
 
 
 class AppointmentSchema(SQLAlchemyAutoSchema):
@@ -118,3 +139,24 @@ class WaitlistEntrySchema(SQLAlchemyAutoSchema):
     reason = fields.String(required=True, validate=validate.Length(min=1, max=120))
     priority = fields.String(required=True, validate=validate.OneOf(PRIORITIES))
     created_on = fields.Date(load_default=None)
+
+
+class TemplateExerciseSchema(SQLAlchemyAutoSchema):
+    class Meta:
+        model = TemplateExercise
+        exclude = ("position",)
+
+    exercise_id = fields.Integer(dump_only=True)
+    name = fields.String(required=True, validate=validate.Length(min=1, max=80))
+    sets = fields.Integer(required=True, validate=validate.Range(min=1, max=20))
+    reps = fields.String(required=True, validate=validate.Length(min=1, max=20))
+
+
+class ExerciseTemplateSchema(SQLAlchemyAutoSchema):
+    class Meta:
+        model = ExerciseTemplate
+
+    template_id = fields.Integer(dump_only=True)
+    name = fields.String(required=True, validate=validate.Length(min=1, max=60))
+    description = fields.String(load_default="", validate=validate.Length(max=255))
+    exercises = fields.List(fields.Nested(TemplateExerciseSchema), load_default=list)

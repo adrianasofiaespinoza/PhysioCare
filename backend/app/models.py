@@ -47,6 +47,7 @@ class TreatmentPlan(db.Model):
     end_date = db.Column(db.Date, nullable=False)
     frequency = db.Column(db.String(30), nullable=False)
     plan_status = db.Column(db.String(20), nullable=False)
+    phase = db.Column(db.String(40), nullable=True)
 
     appointments = db.relationship("Appointment", backref="treatment_plan", lazy=True)
 
@@ -113,3 +114,32 @@ class WaitlistEntry(db.Model):
     created_on = db.Column(db.Date, nullable=False)
 
     patient = db.relationship("Patient")
+
+
+class ExerciseTemplate(db.Model):
+    """A reusable list of exercises (for example "Knee strengthening")."""
+
+    __tablename__ = "exercise_templates"
+
+    template_id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(60), nullable=False)
+    description = db.Column(db.String(255), nullable=False, default="")
+
+    exercises = db.relationship(
+        "TemplateExercise",
+        backref="template",
+        lazy=True,
+        cascade="all, delete-orphan",
+        order_by="TemplateExercise.position",
+    )
+
+
+class TemplateExercise(db.Model):
+    __tablename__ = "template_exercises"
+
+    exercise_id = db.Column(db.Integer, primary_key=True)
+    template_id = db.Column(db.Integer, db.ForeignKey("exercise_templates.template_id"), nullable=False)
+    position = db.Column(db.Integer, nullable=False, default=0)
+    name = db.Column(db.String(80), nullable=False)
+    sets = db.Column(db.SmallInteger, nullable=False)
+    reps = db.Column(db.String(20), nullable=False)
