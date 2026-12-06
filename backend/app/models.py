@@ -188,3 +188,23 @@ class SessionExercise(db.Model):
     sets = db.Column(db.SmallInteger, nullable=False)
     reps = db.Column(db.String(20), nullable=False)
     done = db.Column(db.Boolean, nullable=False, default=True)
+
+
+class ClinicSettings(db.Model):
+    """Single row with the clinic profile and opening hours (used by the scheduler)."""
+
+    __tablename__ = "clinic_settings"
+
+    settings_id = db.Column(db.Integer, primary_key=True)
+    clinic_name = db.Column(db.String(60), nullable=False, default="PhysioCare")
+    specialty = db.Column(db.String(60), nullable=False, default="Physiotherapy")
+    tax_id = db.Column(db.String(20), nullable=False, default="")
+    currency = db.Column(db.String(3), nullable=False, default="USD")
+    description = db.Column(db.String(250), nullable=False, default="")
+    address = db.Column(db.String(80), nullable=False, default="")
+    city = db.Column(db.String(40), nullable=False, default="")
+    phone = db.Column(db.String(20), nullable=False, default="")
+    email = db.Column(db.String(60), nullable=False, default="")
+    opening_hour = db.Column(db.SmallInteger, nullable=False, default=9)
+    closing_hour = db.Column(db.SmallInteger, nullable=False, default=18)
+    working_days = db.Column(db.String(13), nullable=False, default="0,1,2,3,4")

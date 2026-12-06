@@ -6,8 +6,9 @@ Rules:
 - "weekly" / "semanal" or "1 time/week": same weekday as the plan's start date.
 - "biweekly" / "every 2 weeks" / "quincenal": every 14 days from the start date.
 - "daily" / "diario": Monday to Friday.
-Each appointment is booked at the first free hour between 09:00 and 17:00 for the
-plan's therapist. Dates where the therapist has no free hour are reported as failed.
+Each appointment is booked at the therapist's first free hour within the clinic's opening
+hours (Settings; 09:00-18:00 by default). Dates when the clinic is closed or the therapist
+has no free hour are reported as failed.
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ import re
 from dataclasses import dataclass
 from datetime import date, time, timedelta
 
+from .clinic import get_settings, working_days
 from .extensions import db
 from .models import Appointment, TreatmentPlan
 
@@ -29,8 +31,6 @@ WEEKLY_PATTERNS: dict[int, tuple[int, ...]] = {
     7: (0, 1, 2, 3, 4, 5, 6),
 }
 
-FIRST_HOUR = 9
-LAST_HOUR = 17
 MAX_PLAN_DAYS = 366
 GENERATED_STATUS = "scheduled"
 
@@ -80,12 +80,12 @@ def plan_dates(rule: Rule, start: date, end: date) -> list[date]:
     return [start + timedelta(days=i) for i in range(days) if (start + timedelta(days=i)).weekday() in rule.weekdays]
 
 
-def _first_free_time(therapist_id: int, day: date) -> time | None:
+def _first_free_time(therapist_id: int, day: date, opening: int, closing: int) -> time | None:
     taken = {
         row.app_time
         for row in db.session.query(Appointment.app_time).filter_by(therapist_id=therapist_id, app_date=day)
     }
-    for hour in range(FIRST_HOUR, LAST_HOUR + 1):
+    for hour in range(opening, closing):
         slot = time(hour, 0)
         if slot not in taken:
             return slot
@@ -107,10 +107,14 @@ def generate_appointments(plan: TreatmentPlan) -> dict:
             "total_dates": 0,
         }
 
+    settings = get_settings()
+    open_days = working_days(settings)
     dates = plan_dates(rule, plan.start_date, plan.end_date)
     created = failed = 0
     for day in dates:
-        slot = _first_free_time(plan.therapist_id, day)
+        slot = None
+        if day.weekday() in open_days:
+            slot = _first_free_time(plan.therapist_id, day, settings.opening_hour, settings.closing_hour)
         if slot is None:
             failed += 1
             continue

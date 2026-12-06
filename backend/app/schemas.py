@@ -1,11 +1,12 @@
 """Marshmallow schemas: validate incoming JSON and serialize models."""
 
-from marshmallow import fields, validate
+from marshmallow import ValidationError, fields, validate, validates_schema
 from marshmallow_sqlalchemy import SQLAlchemyAutoSchema
 
 from .models import (
     Appointment,
     Billing,
+    ClinicSettings,
     ExerciseTemplate,
     Patient,
     Physiotherapist,
@@ -194,3 +195,34 @@ class ExerciseTemplateSchema(SQLAlchemyAutoSchema):
     name = fields.String(required=True, validate=validate.Length(min=1, max=60))
     description = fields.String(load_default="", validate=validate.Length(max=255))
     exercises = fields.List(fields.Nested(TemplateExerciseSchema), load_default=list)
+
+
+def _working_days(value: str) -> None:
+    days = value.split(",") if value else []
+    if not days or any(d not in "0123456" or len(d) != 1 for d in days) or len(set(days)) != len(days):
+        raise ValidationError("Use weekday numbers from 0 (Monday) to 6 (Sunday), separated by commas.")
+
+
+class ClinicSettingsSchema(SQLAlchemyAutoSchema):
+    class Meta:
+        model = ClinicSettings
+        exclude = ("settings_id",)
+
+    clinic_name = fields.String(validate=validate.Length(min=1, max=60))
+    specialty = fields.String(validate=validate.Length(max=60))
+    tax_id = fields.String(validate=validate.Length(max=20))
+    currency = fields.String(validate=validate.Length(equal=3))
+    description = fields.String(validate=validate.Length(max=250))
+    address = fields.String(validate=validate.Length(max=80))
+    city = fields.String(validate=validate.Length(max=40))
+    phone = fields.String(validate=validate.Length(max=20))
+    email = fields.String(validate=validate.Length(max=60))
+    opening_hour = fields.Integer(validate=validate.Range(min=0, max=23))
+    closing_hour = fields.Integer(validate=validate.Range(min=1, max=24))
+    working_days = fields.String(validate=_working_days)
+
+    @validates_schema
+    def hours_in_order(self, data, **_kwargs):
+        opening, closing = data.get("opening_hour"), data.get("closing_hour")
+        if opening is not None and closing is not None and closing <= opening:
+            raise ValidationError("closing_hour must be after opening_hour", "closing_hour")

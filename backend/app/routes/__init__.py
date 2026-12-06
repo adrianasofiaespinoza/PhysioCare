@@ -6,6 +6,7 @@ from . import (
     physiotherapists,
     reports,
     rooms,
+    settings,
     therapy_sessions,
     treatment_plans,
     waitlist,
@@ -22,4 +23,5 @@ BLUEPRINTS = [
     rooms.bp,
     waitlist.bp,
     exercise_templates.bp,
+    settings.bp,
 ]
