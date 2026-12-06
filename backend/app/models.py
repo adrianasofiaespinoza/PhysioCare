@@ -211,3 +211,8 @@ class ClinicSettings(db.Model):
     opening_hour = db.Column(db.SmallInteger, nullable=False, default=9)
     closing_hour = db.Column(db.SmallInteger, nullable=False, default=18)
     working_days = db.Column(db.String(13), nullable=False, default="0,1,2,3,4")
+    # Profile of the person using the app, shown in the top bar. There are no user accounts:
+    # user_avatar is only the seed of the generated illustrated avatar.
+    user_name = db.Column(db.String(60), nullable=False, default="Team")
+    user_role = db.Column(db.String(40), nullable=False, default="Front desk")
+    user_avatar = db.Column(db.String(40), nullable=False, default="")

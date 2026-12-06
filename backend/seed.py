@@ -148,6 +148,8 @@ def seed(reset: bool = False) -> None:
     settings.city = "Quito"
     settings.phone = "0990000000"
     settings.email = "contact@example.com"
+    settings.user_name = "Laura Medina"
+    settings.user_role = "Physiotherapist"
 
     rooms = [Room(name=name, active=True) for name in ROOMS]
     therapists = [

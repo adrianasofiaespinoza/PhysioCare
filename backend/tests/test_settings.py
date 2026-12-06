@@ -18,6 +18,19 @@ def test_settings_validation(client):
     assert client.put("/settings", json={"working_days": "0,7"}).status_code == 400
     assert client.put("/settings", json={"working_days": "1,1"}).status_code == 400
     assert client.put("/settings", json={"clinic_name": ""}).status_code == 400
+    assert client.put("/settings", json={"user_name": ""}).status_code == 400
+
+
+def test_settings_store_the_user_profile(client):
+    assert client.get("/settings").get_json()["user_name"] == "Team"
+    updated = client.put(
+        "/settings", json={"user_name": "Ana Torres", "user_role": "Physiotherapist", "user_avatar": "abc"}
+    ).get_json()
+    assert (updated["user_name"], updated["user_role"], updated["user_avatar"]) == (
+        "Ana Torres",
+        "Physiotherapist",
+        "abc",
+    )
 
 
 def test_scheduler_uses_the_opening_hours(client, people):

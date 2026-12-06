@@ -221,6 +221,9 @@ class ClinicSettingsSchema(SQLAlchemyAutoSchema):
     opening_hour = fields.Integer(validate=validate.Range(min=0, max=23))
     closing_hour = fields.Integer(validate=validate.Range(min=1, max=24))
     working_days = fields.String(validate=_working_days)
+    user_name = fields.String(validate=validate.Length(min=1, max=60))
+    user_role = fields.String(validate=validate.Length(max=40))
+    user_avatar = fields.String(validate=validate.Length(max=40))
 
     @validates_schema
     def hours_in_order(self, data, **_kwargs):
