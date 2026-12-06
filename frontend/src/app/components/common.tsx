@@ -186,28 +186,27 @@ export function StatCard({
   deltaLabel?: string;
   note?: string;
 }) {
+  const hasDelta = delta !== undefined && delta !== null;
   return (
-    <Panel className="flex items-center gap-4 p-5">
-      <span className={cn("inline-flex size-14 shrink-0 items-center justify-center rounded-full", tone)}>
-        <Icon className="size-6" />
+    <Panel className="flex items-center gap-3 p-4 @5xl:gap-4 @5xl:p-5">
+      <span className={cn("inline-flex size-11 shrink-0 items-center justify-center rounded-full @5xl:size-14", tone)}>
+        <Icon className="size-5 @5xl:size-6" />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="font-semibold text-[#4d5f62]">{label}</p>
-        <div className="flex flex-wrap items-end justify-between gap-x-3">
-          <p className="text-3xl font-extrabold">{value}</p>
-          {delta !== undefined && delta !== null ? (
-            <p className={cn("text-right text-sm font-bold", delta > 0 ? "text-[#1f8a57]" : delta < 0 ? "text-[#c24141]" : "text-ink-soft")}>
-              <span className="inline-flex items-center gap-0.5">
-                {delta > 0 && <ArrowUp className="size-4" />}
-                {delta < 0 && <ArrowDown className="size-4" />}
-                {delta === 0 ? "No change" : percent(Math.abs(delta))}
-              </span>
-              <span className="block text-xs font-normal text-ink-soft">{deltaLabel}</span>
-            </p>
-          ) : (
-            note && <p className="text-xs text-ink-soft">{note}</p>
-          )}
-        </div>
+        <p className="truncate text-[15px] font-semibold text-[#4d5f62] @5xl:text-base">{label}</p>
+        <p className="text-3xl leading-tight font-extrabold">{value}</p>
+        {hasDelta ? (
+          <p className="text-xs leading-snug text-ink-soft">
+            <span className={cn("mr-1 inline-flex items-center gap-0.5 text-sm font-bold", delta > 0 ? "text-[#1f8a57]" : delta < 0 ? "text-[#c24141]" : "text-ink-soft")}>
+              {delta > 0 && <ArrowUp className="size-3.5" />}
+              {delta < 0 && <ArrowDown className="size-3.5" />}
+              {delta === 0 ? "No change" : percent(Math.abs(delta))}
+            </span>
+            {deltaLabel}
+          </p>
+        ) : (
+          note && <p className="truncate text-xs text-ink-soft">{note}</p>
+        )}
       </div>
     </Panel>
   );

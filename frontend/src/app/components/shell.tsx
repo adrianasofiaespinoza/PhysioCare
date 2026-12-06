@@ -63,17 +63,20 @@ export function Logo() {
 
 function SidebarWave() {
   return (
-    <svg viewBox="0 0 260 200" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 h-44 w-full" aria-hidden>
-      <path d="M0 90 C70 40 150 130 260 60 L260 200 L0 200 Z" fill="#1b7d78" opacity="0.55" />
-      <path d="M0 140 C80 95 170 170 260 110 L260 200 L0 200 Z" fill="#5fc9b8" opacity="0.6" />
-    </svg>
+    // Sits below the menu and shrinks (down to nothing) on short screens instead of covering the items.
+    <div className="pointer-events-none -mx-4 mt-auto h-44 min-h-0 shrink" aria-hidden>
+      <svg viewBox="0 0 260 200" preserveAspectRatio="none" className="size-full">
+        <path d="M0 90 C70 40 150 130 260 60 L260 200 L0 200 Z" fill="#1b7d78" opacity="0.55" />
+        <path d="M0 140 C80 95 170 170 260 110 L260 200 L0 200 Z" fill="#5fc9b8" opacity="0.6" />
+      </svg>
+    </div>
   );
 }
 
 function Sidebar({ view, onNavigate, onClose }: { view: View; onNavigate: (nav: Navigation) => void; onClose?: () => void }) {
   return (
-    <aside className="relative flex h-full w-64 flex-col overflow-hidden bg-gradient-to-b from-[#125a5f] to-[#0c4a4f] px-4 pt-7">
-      <div className="flex items-center justify-between px-2">
+    <aside className="relative flex h-full w-64 flex-col overflow-x-hidden overflow-y-auto bg-gradient-to-b from-[#125a5f] to-[#0c4a4f] px-4 pt-7">
+      <div className="flex shrink-0 items-center justify-between px-2">
         <Logo />
         {onClose && (
           <button type="button" aria-label="Close menu" onClick={onClose} className="text-white/80 hover:text-white">
@@ -81,7 +84,7 @@ function Sidebar({ view, onNavigate, onClose }: { view: View; onNavigate: (nav: 
           </button>
         )}
       </div>
-      <nav className="relative z-10 mt-10 space-y-1.5">
+      <nav className="relative z-10 mt-10 shrink-0 space-y-1.5 pb-4">
         {NAV_ITEMS.map(({ view: itemView, label, icon: Icon }) => (
           <button
             key={itemView}
@@ -299,7 +302,7 @@ export function Layout({ view, onNavigate, children }: { view: View; onNavigate:
             {error} The demo may be waking up; try again in a moment.
           </p>
         )}
-        <main className="flex-1 px-4 pt-4 pb-10 sm:px-8">{children}</main>
+        <main className="@container flex-1 px-4 pt-4 pb-10 sm:px-8">{children}</main>
       </div>
     </div>
   );

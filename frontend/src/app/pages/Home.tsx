@@ -11,7 +11,7 @@ import { WEEKDAYS, addDays, change, formatShortDate, formatTime, fullName, initi
 
 function WelcomeIllustration() {
   return (
-    <svg viewBox="0 0 640 240" className="absolute right-0 bottom-0 hidden h-full md:block" style={{ aspectRatio: "640 / 240" }} aria-hidden>
+    <svg viewBox="0 0 640 240" className="absolute right-0 bottom-0 hidden h-full @4xl:block" style={{ aspectRatio: "640 / 240" }} aria-hidden>
       <defs>
         <linearGradient id="wl-fade" x1="0" x2="1">
           <stop offset="0" stopColor="#e6f3f0" stopOpacity="1" />
@@ -195,11 +195,11 @@ export function Home({ onNavigate }: { onNavigate: (nav: Navigation) => void }) 
         </div>
       </div>
 
-      <div className="mb-6 grid grid-cols-[minmax(0,1fr)] gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-6 grid grid-cols-[minmax(0,1fr)] gap-4 @md:grid-cols-2 @4xl:grid-cols-4 @4xl:gap-5">
         <StatCard icon={Users} tone="bg-[#e3f3ef] text-brand" label="Active patients" value={String(stats.activePatients)} note={`${stats.newPatients} new this month`} />
-        <StatCard icon={CalendarDays} tone="bg-[#eceefb] text-[#6b5fc7]" label="Booked today" value={String(stats.today)} delta={stats.todayChange} deltaLabel="vs. same day last week" note="None booked last week" />
+        <StatCard icon={CalendarDays} tone="bg-[#eceefb] text-[#6b5fc7]" label="Booked today" value={String(stats.today)} delta={stats.todayChange} deltaLabel="vs. last week" note="0 last week" />
         <StatCard icon={Layers} tone="bg-[#fdf1dc] text-[#b7791f]" label="Active plans" value={String(stats.activePlans)} note={`${stats.pausedPlans} paused`} />
-        <StatCard icon={BarChart3} tone="bg-[#e3effb] text-[#2f6fb5]" label="Sessions this month" value={String(stats.sessions)} delta={stats.sessionsChange} deltaLabel="vs. last month to date" note="No sessions last month" />
+        <StatCard icon={BarChart3} tone="bg-[#e3effb] text-[#2f6fb5]" label="Monthly sessions" value={String(stats.sessions)} delta={stats.sessionsChange} deltaLabel="vs. last month" note="0 last month" />
       </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
