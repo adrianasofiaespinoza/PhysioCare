@@ -147,6 +147,12 @@ class BillingSchema(SQLAlchemyAutoSchema):
     method = fields.String(required=True)
     payment_status = fields.String(required=True)
     notes = fields.String(required=True)
+    concept = fields.String(load_default=None, allow_none=True, validate=validate.Length(max=120))
+    due_date = fields.Date(load_default=None, allow_none=True)
+    invoice_number = fields.Method("get_invoice_number", dump_only=True)
+
+    def get_invoice_number(self, billing) -> str:
+        return f"INV-{billing.billing_id:06d}"
 
 
 class RoomSchema(SQLAlchemyAutoSchema):

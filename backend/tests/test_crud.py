@@ -95,3 +95,23 @@ def test_report_counts_appointments_by_therapist(client, people):
     make_appointment(client, people, app_time="11:00:00")
     report = client.get("/reports/appointments_by_therapist").get_json()["appointments_by_therapist"]
     assert report == [{"therapist_id": 1, "first_name": "Laura", "last_name": "Medina", "total_appointments": 2}]
+
+
+def test_billing_has_invoice_number_concept_and_due_date(client, people):
+    appointment = make_appointment(client, people).get_json()
+    billing = client.post(
+        "/billing",
+        json={
+            "appointment_id": appointment["appointment_id"],
+            "amount": "35.00",
+            "payment_date": "2026-05-21",
+            "due_date": "2026-06-05",
+            "concept": "Knee rehabilitation session",
+            "method": "Insurance",
+            "payment_status": "In process",
+            "notes": "-",
+        },
+    ).get_json()
+    assert billing["invoice_number"] == "INV-000001"
+    assert billing["due_date"] == "2026-06-05"
+    assert billing["concept"] == "Knee rehabilitation session"

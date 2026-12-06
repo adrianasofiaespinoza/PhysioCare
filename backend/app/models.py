@@ -107,6 +107,8 @@ class Billing(db.Model):
     method = db.Column(db.String(20), nullable=False)
     payment_status = db.Column(db.String(20), nullable=False)
     notes = db.Column(db.String(255), nullable=False)
+    concept = db.Column(db.String(120), nullable=True)
+    due_date = db.Column(db.Date, nullable=True)
 
 
 class Room(db.Model):
