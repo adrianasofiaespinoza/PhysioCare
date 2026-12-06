@@ -18,8 +18,9 @@ I built this project on my own: database design, REST API and web interface.
 
 - **Home**: summary cards (active patients, appointments booked today, active plans, sessions this month), today's (or upcoming) appointments with quick actions, a week calendar and a shortcut to create a treatment plan.
 - **Patients**: search, filters and sorting; a patient profile with their appointments, treatment plans, sessions and invoices.
+- **Patient overview**: the patient's recovery at a glance: plan week, pain since the start, treatment goal, a body map with the areas in treatment and recovered, treatment milestones, range-of-motion progress, pain trend, the latest physiotherapist notes and prescribed exercises, home tasks that can be checked off, upcoming sessions and payments.
 - **Agenda**: day, week and month views filtered by physiotherapist and room, color-coded by therapist. Clicking a free slot creates an appointment, and the API rejects double-booking a room. Includes upcoming reminders and a waitlist with priorities.
-- **Treatment plans** with **automatic appointment scheduling** (see below), phases, progress (completed vs. total sessions), next session, and statuses In progress, Paused, Completed and Cancelled. Reusable exercise templates.
+- **Treatment plans** with **automatic appointment scheduling** (see below), goal, body area, milestones by week, home tasks, phases, progress (completed vs. total sessions), next session, and statuses In progress, Paused, Completed and Cancelled. Reusable exercise templates.
 - **Therapy sessions**: pain before and after (0–10), duration, range-of-motion measurements compared with the first one recorded, exercises (also loaded from a template) and observations.
 - **Billing**: invoices with number, concept, due date, method (including insurance) and status (Paid, Pending, In process), a revenue trend and outstanding payments grouped by age.
 - **Reports**: patients, appointments, attendance, discharge rate and revenue for a date range, compared with the previous period of the same length, with charts and CSV export.
@@ -34,6 +35,8 @@ I built this project on my own: database design, REST API and web interface.
 | Therapy session | Reports |
 |---|---|
 | ![Therapy session detail](docs/sessions.png) | ![Reports](docs/reports.png) |
+
+![Patient overview](docs/patient-overview.png)
 
 More screens: [patients](docs/patients.png), [billing](docs/billing.png), [settings](docs/settings.png).
 
@@ -86,7 +89,7 @@ A patient and a physiotherapist share treatment plans and appointments; an appoi
 |---|---|
 | Patients | `GET /patients`, `POST /patient`, `PUT /patient/<id>`, `DELETE /patient/<id>` |
 | Physiotherapists | `GET /physiotherapists`, `POST /physiotherapist`, `PUT /physiotherapist/<id>`, `DELETE /physiotherapist/<id>` |
-| Treatment plans | `GET /treatment_plans`, `POST /treatment_plans`, `PUT /treatment_plans/<id>`, `DELETE /treatment_plans/<id>` |
+| Treatment plans | `GET /treatment_plans`, `POST /treatment_plans`, `PUT /treatment_plans/<id>`, `DELETE /treatment_plans/<id>`, `PUT /plan_task/<id>` (check off a home task) |
 | Appointments | `GET /appointments`, `GET /appointments/plan/<plan_id>`, `POST /appointment`, `PUT /appointment/<id>`, `DELETE /appointment/<id>` |
 | Therapy sessions | `GET /therapy_sessions`, `POST /therapy_session`, `PUT /therapy_session/<id>`, `DELETE /therapy_session/<id>` |
 | Billing | `GET /billings`, `POST /billing`, `PUT /billing/<id>`, `DELETE /billing/<id>` |
@@ -97,7 +100,7 @@ A patient and a physiotherapist share treatment plans and appointments; an appoi
 | Clinic settings | `GET /settings`, `PUT /settings` |
 | Reports | `GET /reports/summary?start=YYYY-MM-DD&end=YYYY-MM-DD`, `GET /reports/appointments_by_therapist`, `GET /reports/appointments` |
 
-`PUT` requests are partial: only the fields sent are updated (sending a session's `measurements` or `exercises` list replaces it). Deleting a patient or a physiotherapist also deletes their appointments, plans, sessions and billing records.
+`PUT` requests are partial: only the fields sent are updated (sending a session's `measurements` or `exercises`, or a plan's `milestones` or `tasks`, replaces that list). Deleting a patient or a physiotherapist also deletes their appointments, plans, sessions and billing records.
 
 ## Run it locally
 
@@ -142,7 +145,7 @@ cd backend && pytest && ruff check . && ruff format --check .
 cd frontend && npm run lint && npm run typecheck && npm run build
 ```
 
-The backend tests cover the CRUD endpoints, validation, cascading deletes, room conflicts, the waitlist, exercise templates, sessions with measurements, clinic settings, the reports and the appointment scheduling rules. CI runs all of these checks and builds the Docker image on every push and pull request.
+The backend tests cover the CRUD endpoints, validation, cascading deletes, room conflicts, the waitlist, plan milestones and home tasks, exercise templates, sessions with measurements, clinic settings, the reports and the appointment scheduling rules. CI runs all of these checks and builds the Docker image on every push and pull request.
 
 ## Project structure
 
