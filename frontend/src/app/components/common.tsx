@@ -152,11 +152,11 @@ export function Avatar({
 }: {
   text: string;
   seed?: number;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
   person?: AvatarPerson | null;
   image?: string;
 }) {
-  const sizes = { sm: "size-8 text-xs", md: "size-10 text-sm", lg: "size-14 text-lg" };
+  const sizes = { sm: "size-8 text-xs", md: "size-10 text-sm", lg: "size-14 text-lg", xl: "size-20 text-2xl" };
   const avatarSeed = image || (person ? `${person.first_name} ${person.last_name}` : "");
   if (avatarSeed) {
     return <img src={avatarUri(avatarSeed, person?.gender)} alt="" className={cn("shrink-0 rounded-full", sizes[size])} />;

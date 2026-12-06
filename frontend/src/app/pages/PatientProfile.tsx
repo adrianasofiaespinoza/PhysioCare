@@ -1,4 +1,4 @@
-import { ArrowLeft, CalendarDays, CreditCard, FileText, Layers, ListPlus, Mail, MapPin, Pencil, Phone, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, CalendarDays, CreditCard, FileText, LayoutDashboard, Layers, ListPlus, Mail, MapPin, Pencil, Phone, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { api, type Patient } from "../../services/api";
 import { Avatar, Button, ConfirmDialog, EmptyState, Panel, ProgressRing, Segmented } from "../components/common";
@@ -6,13 +6,13 @@ import { AppointmentForm, PatientForm, PlanForm, WaitlistForm } from "../compone
 import type { Navigation } from "../components/shell";
 import { AppointmentStatus, PatientStatusBadge, PaymentStatus, PlanStatus } from "../components/status";
 import { useData } from "../data";
+import { PatientOverview, type ProfileTab } from "./PatientOverview";
 import { age, formatDate, formatTime, fullName, initials, money, patientStatus, planProgress, sortAppointments } from "../lib/format";
 
-type Tab = "appointments" | "plans" | "sessions" | "billing";
 
 export function PatientProfile({ patient, onNavigate }: { patient: Patient; onNavigate: (nav: Navigation) => void }) {
   const { plans, appointments, sessions, billings, therapists, settings, reload } = useData();
-  const [tab, setTab] = useState<Tab>("appointments");
+  const [tab, setTab] = useState<ProfileTab>(() => (plans.some((p) => p.patient_id === patient.patient_id) ? "overview" : "appointments"));
   const [dialog, setDialog] = useState<"edit" | "delete" | "appointment" | "plan" | "waitlist" | null>(null);
 
   const ownPlans = plans.filter((p) => p.patient_id === patient.patient_id).sort((a, b) => b.start_date.localeCompare(a.start_date));
@@ -33,7 +33,7 @@ export function PatientProfile({ patient, onNavigate }: { patient: Patient; onNa
 
       <Panel className="mb-6 flex flex-col gap-5 p-6 lg:flex-row lg:items-center">
         <div className="flex items-center gap-4">
-          <Avatar text={initials(patient)} seed={patient.patient_id} person={patient} size="lg" />
+          <Avatar text={initials(patient)} seed={patient.patient_id} person={patient} size="xl" />
           <div>
             <h1 className="text-2xl font-extrabold">{fullName(patient)}</h1>
             <p className="text-sm text-ink-soft">
@@ -75,6 +75,7 @@ export function PatientProfile({ patient, onNavigate }: { patient: Patient; onNa
           value={tab}
           onChange={setTab}
           options={[
+            { value: "overview", label: "Overview", icon: LayoutDashboard },
             { value: "appointments", label: `Appointments (${ownAppointments.length})`, icon: CalendarDays },
             { value: "plans", label: `Plans (${ownPlans.length})`, icon: Layers },
             { value: "sessions", label: `Sessions (${ownSessions.length})`, icon: FileText },
@@ -94,7 +95,9 @@ export function PatientProfile({ patient, onNavigate }: { patient: Patient; onNa
         </div>
       </div>
 
-      <Panel>
+      {tab === "overview" && <PatientOverview patient={patient} onTab={setTab} />}
+
+      <Panel className={tab === "overview" ? "hidden" : undefined}>
         {tab === "appointments" &&
           (ownAppointments.length === 0 ? (
             <EmptyState>No appointments yet.</EmptyState>
